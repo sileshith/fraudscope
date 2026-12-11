@@ -1,4 +1,8 @@
-"""Evidence briefs are deterministic and do not invent fraud narratives."""
+"""Evidence briefs are deterministic and do not invent fraud narratives.
+
+The workbench copy in applications/workbench/lib/inference.mjs evidence()
+must use these same predicates. Python is the source of truth.
+"""
 import numpy as np
 import pandas as pd
 

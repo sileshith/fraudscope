@@ -1,13 +1,19 @@
 """Ranking, calibrated probability and explicit business-assumption metrics."""
 import numpy as np
 from sklearn.metrics import average_precision_score, roc_auc_score, brier_score_loss, log_loss
+from .config import load_config
 
 def review_cost(y, amount, review, review_fee=3., friction=5., recovery=.8):
     y=np.asarray(y); a=np.asarray(amount); r=np.asarray(review,bool)
     # Reviewed fraud retains (1-recovery) of loss. All reviews incur analyst cost.
     return float(np.sum(y*a*(1-recovery*r)+review_fee*r+friction*r*(1-y)))
 
-def select_policy(y, score, amount, capacity=.05, review_fee=3., friction=5., recovery=.8):
+def select_policy(y, score, amount, capacity=None, review_fee=None, friction=None, recovery=None):
+    cfg=load_config()
+    if capacity is None: capacity=cfg["capacity"]
+    if review_fee is None: review_fee=cfg["review_fee"]
+    if friction is None: friction=cfg["false_alarm_friction"]
+    if recovery is None: recovery=cfg["fraud_recovery_fraction"]
     if not 0 < capacity <= 1: raise ValueError("capacity must be in (0,1]")
     s=np.asarray(score)
     # Candidate thresholds on validation only, including no review.
@@ -55,4 +61,20 @@ def day_bootstrap(y, score, times, repeats=300, seed=42):
         if len(np.unique(y[ix]))==2: values.append(average_precision_score(y[ix],s[ix]))
     if not values: return {"low":None,"high":None,"replicates":0}
     return {"low":float(np.quantile(values,.025)),"high":float(np.quantile(values,.975)),"replicates":len(values)}
+
+def capacity_queue(scores, capacity=None):
+    """Top-k review queue. k is floor(capacity * n), independent of a frozen probability cut.
+
+    Stable ties keep earlier positions. A one-event call can have k = 0; single-event
+    scoring uses the frozen threshold instead of this queue.
+    """
+    if capacity is None: capacity=load_config()["capacity"]
+    if not 0 < capacity <= 1: raise ValueError("capacity must be in (0,1]")
+    s=np.asarray(scores,float)
+    n=len(s)
+    k=int(np.floor(float(capacity)*n+1e-9))
+    chosen=np.argsort(-s,kind="stable")[:k]
+    review=np.zeros(n,dtype=bool)
+    review[chosen]=True
+    return {"k":int(k),"capacity":float(capacity),"indices":[int(i) for i in chosen],"review":review}
 

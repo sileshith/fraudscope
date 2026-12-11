@@ -5,6 +5,7 @@ from pydantic import ValidationError
 from fraudscope.synthetic import generate
 from fraudscope.contracts import Transaction,FEATURES
 from fraudscope.features import build_features,extract
+from fraudscope.config import load_config
 from fraudscope.splits import temporal_split
 
 def test_generator_reproducible():
@@ -49,4 +50,9 @@ def test_temporal_split_maturity_and_disjointness():
         assert (df.iloc[ix[stage]].label_available_time<bound).all()
     assert df.iloc[ix['train']].event_time.max()<df.iloc[ix['calibration']].event_time.min()
     assert df.iloc[ix['validation']].event_time.max()<df.iloc[ix['test']].event_time.min()
+    cfg=load_config()
+    span=df.event_time.iloc[-1]-df.event_time.iloc[0]; start=df.event_time.iloc[0]
+    expected=[start+span*cfg["split"][name] for name in ("train_end","calibration_end","validation_end")]
+    assert np.allclose(meta["time_boundaries"],expected)
+    assert meta["label_lag_days"]==cfg["lag_days"]
 

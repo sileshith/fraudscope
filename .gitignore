@@ -1,4 +1,5 @@
 .venv*/
+*.egg-info/
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -17,4 +18,5 @@ dist/
 next-env.d.ts
 applications/workbench/.openai/hosting.json
 data/ieee/
+reports/demo/
 .DS_Store

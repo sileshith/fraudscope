@@ -10,6 +10,7 @@ import numpy as np
 import torch
 from torch import nn
 from torch.nn import functional as F
+from .config import load_config
 
 MODES=("no_edge_mlp","relational_sage","temporal_attention","risk_gated_attention")
 
@@ -64,10 +65,15 @@ def forward_rows(model,data,rows,embedding=False):
     x,adj,age,risk=data;ids=adj[rows];valid=ids>=0;safe=ids.clamp(min=0)
     return model(x[rows],x[safe],age[rows],valid,risk[safe],return_embedding=embedding)
 
-def train(model,data,y,train_rows,epochs=12,batch_size=512,seed=42):
+def train(model,data,y,train_rows,epochs=None,batch_size=None,seed=42,learning_rate=None,weight_decay=None):
     """Fixed-epoch fit. No calibration, validation or test labels enter optimization."""
+    cfg=load_config()["gnn"]
+    if epochs is None: epochs=int(cfg["epochs"])
+    if batch_size is None: batch_size=int(cfg["batch_size"])
+    if learning_rate is None: learning_rate=float(cfg["learning_rate"])
+    if weight_decay is None: weight_decay=float(cfg["weight_decay"])
     torch.manual_seed(seed);rng=np.random.default_rng(seed);target=torch.as_tensor(y,dtype=torch.float32)
-    optimizer=torch.optim.AdamW(model.parameters(),lr=.001,weight_decay=.001);history=[]
+    optimizer=torch.optim.AdamW(model.parameters(),lr=learning_rate,weight_decay=weight_decay);history=[]
     for epoch in range(epochs):
         model.train();order=rng.permutation(train_rows);total=0
         for start in range(0,len(order),batch_size):

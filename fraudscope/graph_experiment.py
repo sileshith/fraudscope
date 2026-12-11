@@ -15,13 +15,17 @@ from .splits import temporal_split
 from .models import preprocessing,fit_calibrator
 from .metrics import evaluate,select_policy,day_bootstrap
 from .pipeline import write_json,source_hash
+from .config import load_config,resolve_serving
 from .graph_data import build_temporal_graph,perturb_graph,ieee_entity_proxies
 from .graph_teacher import causal_teacher_scores
 from .gnn import MODES,CausalRelationalGNN,tensors,train,predict,save_weights,load_weights
 
-def run_graph_experiment(df,x,numeric,categorical,out,seed=42,epochs=12,neighbors=8,
+def run_graph_experiment(df,x,numeric,categorical,out,seed=42,epochs=None,neighbors=8,
                          reference=None,dataset='synthetic',time_col='event_time',label_col='is_fraud',amount_col='amount',lag_days=2):
     torch.set_num_threads(2);torch.use_deterministic_algorithms(True)
+    gnn=load_config()["gnn"]
+    if epochs is None: epochs=int(gnn["epochs"])
+    hidden=int(gnn["hidden"]); heads=int(gnn["heads"]); batch_size=int(gnn["batch_size"])
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
     idx,split=temporal_split(df,time_col=time_col,lag_days=lag_days)
     y=df[label_col].to_numpy(int);amount=df[amount_col].to_numpy(float)
@@ -29,8 +33,8 @@ def run_graph_experiment(df,x,numeric,categorical,out,seed=42,epochs=12,neighbor
     for key,rows in idx.items():
         if len(np.unique(y[rows]))<2:raise ValueError(f'{key} requires both classes')
     data_hash=hashlib.sha256(pd.util.hash_pandas_object(df,index=False).values.tobytes()).hexdigest()
-    config={'rows':len(df),'seed':seed,'epochs':epochs,'batch_size':512,'hidden':48,'heads':4,'neighbors_per_relation':neighbors,
-            'relation_windows_days':[7,1],'models':list(MODES),'learning_rate':.001,'weight_decay':.001,
+    config={'rows':len(df),'seed':seed,'epochs':epochs,'batch_size':batch_size,'hidden':hidden,'heads':heads,'neighbors_per_relation':neighbors,
+            'relation_windows_days':[7,1],'models':list(MODES),'learning_rate':float(gnn['learning_rate']),'weight_decay':float(gnn['weight_decay']),
             'source_sha256':source_hash(),'data_sha256':data_hash,'selection':'minimum validation estimated cost',
             'protocol':'fixed epoch count; no test tuning; exploratory extension to an already inspected synthetic benchmark'}
     write_json(out/'protocol.json',config)
@@ -48,8 +52,8 @@ def run_graph_experiment(df,x,numeric,categorical,out,seed=42,epochs=12,neighbor
     tr=idx['train'];ca=idx['calibration'];va=idx['validation'];te=idx['test']
     for mode in MODES:
         print(f'GNN seed {seed}: {mode}, {epochs} fixed epochs',flush=True)
-        torch.manual_seed(seed);model=CausalRelationalGNN(encoded.shape[1],len(graph.relations),mode=mode)
-        started=time.perf_counter();history=train(model,data,y,tr,epochs=epochs,seed=seed)
+        torch.manual_seed(seed);model=CausalRelationalGNN(encoded.shape[1],len(graph.relations),hidden=hidden,heads=heads,mode=mode)
+        started=time.perf_counter();history=train(model,data,y,tr,epochs=epochs,batch_size=batch_size,seed=seed,learning_rate=float(gnn["learning_rate"]),weight_decay=float(gnn["weight_decay"]))
         raw_ca=predict(model,data,ca);raw_va=predict(model,data,va)
         calibration=fit_calibrator(y[ca],raw_ca);pva=calibration.predict(raw_va);policy=select_policy(y[va],pva,amount[va])
         entry={'model':mode,'fit_seconds':time.perf_counter()-started,'validation_raw_ap':float(average_precision_score(y[va],raw_va)),
@@ -67,8 +71,11 @@ def run_graph_experiment(df,x,numeric,categorical,out,seed=42,epochs=12,neighbor
     candidate_rows=table+[r for r in baseline if 'validation' in r]
     winner=min(candidate_rows,key=lambda r:r['validation']['estimated_cost'])['model']
     graph_winner=min([r for r in table if r['model']!='no_edge_mlp'],key=lambda r:r['validation']['estimated_cost'])['model']
+    decision=resolve_serving(winner)
     write_json(out/'selection.json',{'overall_candidate_winner':winner,'graph_candidate_winner':graph_winner,
-                'validation_only':True,'serving_model_changed':False,'candidates':candidate_rows})
+                'research_winner':winner,'served_model':decision['served_model'],'serving_rule':decision['serving_rule'],
+                'serving_seed':decision['serving_seed'],'validation_only':True,
+                'serving_model_changed':decision['serving_model_changed'],'candidates':candidate_rows})
     # Final outcomes are accessed only after all choices above are frozen.
     for row in table:
         name=row['model'];model,cal,policy=fitted[name];raw=predict(model,data,te);p=cal.predict(raw);predictions[name]=p
@@ -94,7 +101,8 @@ def run_graph_experiment(df,x,numeric,categorical,out,seed=42,epochs=12,neighbor
             'config':config,'graph_relations':graph.relations,'directed_edges':int((graph.neighbors>=0).sum()),
             'fraction_without_history':float(np.mean((graph.neighbors<0).all(axis=(1,2)))),
             'overall_candidate_winner':winner,'graph_candidate_winner':graph_winner,'models':baseline+table,
-            'gnn_results':table,'serving_model_changed':False,'production_approved':False,
+            'gnn_results':table,'served_model':decision['served_model'],'serving_rule':decision['serving_rule'],
+            'serving_model_changed':decision['serving_model_changed'],'production_approved':False,
             'benchmark_status':'real_ieee_not_run' if dataset=='synthetic' else 'local_temporal_ieee_only',
             'risk_gate_note':'Logistic teacher with five past-only training blocks and frozen training-only future scorer; not the published LightGBM method',
             'architecture_note':'One-hop typed transaction projection with four-head relative-time attention. No recurrent TGN memory or full HGT entity states.'}
@@ -112,7 +120,11 @@ def run_graph_experiment(df,x,numeric,categorical,out,seed=42,epochs=12,neighbor
     graph_report(out,result,stress)
     return result
 
-def run_graph_demo(out='reports/gnn',rows=60000,seeds=(42,73,101),epochs=12,neighbors=8,baseline_root='reports/demo'):
+def run_graph_demo(out='reports/gnn',rows=None,seeds=None,epochs=None,neighbors=8,baseline_root='reports/demo'):
+    cfg=load_config()
+    if rows is None: rows=int(cfg['demo']['rows'])
+    if seeds is None: seeds=tuple(int(s) for s in cfg['demo']['seeds'])
+    if epochs is None: epochs=int(cfg['gnn']['epochs'])
     all_results=[]
     for seed in seeds:
         df=generate(rows,seed);x=build_features(df);reference=Path(baseline_root)/f'seed_{seed}/metrics.json'

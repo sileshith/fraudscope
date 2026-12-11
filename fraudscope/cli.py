@@ -4,8 +4,8 @@ from pathlib import Path
 
 def main():
     p=argparse.ArgumentParser(prog="fraudscope");subs=p.add_subparsers(dest="command",required=True)
-    demo=subs.add_parser("demo");demo.add_argument("--rows",type=int,default=60000);demo.add_argument("--seeds",type=int,nargs="+",default=[42,73,101]);demo.add_argument("--out",default="reports/demo")
-    ieee=subs.add_parser("benchmark");ieee.add_argument("--data",required=True);ieee.add_argument("--out",default="reports/ieee");ieee.add_argument("--seed",type=int,default=42);ieee.add_argument("--label-lag-days",type=float,default=2)
+    demo=subs.add_parser("demo");demo.add_argument("--rows",type=int,default=None);demo.add_argument("--seeds",type=int,nargs="+",default=None);demo.add_argument("--out",default="reports/demo")
+    ieee=subs.add_parser("benchmark");ieee.add_argument("--data",required=True);ieee.add_argument("--out",default="reports/ieee");ieee.add_argument("--seed",type=int,default=42);ieee.add_argument("--label-lag-days",type=float,default=None)
     monitor=subs.add_parser("monitor");monitor.add_argument("--reference",required=True);monitor.add_argument("--current",required=True);monitor.add_argument("--out",default="reports/drift_current.json")
     audit=subs.add_parser("audit");audit.add_argument("--db",required=True)
     feedback=subs.add_parser("evaluate-feedback");feedback.add_argument("--db",required=True);feedback.add_argument("--as-of",type=float,required=True);feedback.add_argument("--lag-days",type=float,default=2)
@@ -14,9 +14,11 @@ def main():
         from .pipeline import run_demo
         print(json.dumps(run_demo(args.out,args.rows,args.seeds),indent=2))
     elif args.command=="benchmark":
-        if args.label_lag_days<0:p.error("label lag cannot be negative")
+        from .config import load_config
+        lag=load_config()["lag_days"] if args.label_lag_days is None else args.label_lag_days
+        if lag<0:p.error("label lag cannot be negative")
         from .benchmark import run_ieee
-        print(json.dumps(run_ieee(args.data,args.out,args.seed,args.label_lag_days)["test"],indent=2))
+        print(json.dumps(run_ieee(args.data,args.out,args.seed,lag)["test"],indent=2))
     elif args.command=="monitor":
         import pandas as pd
         from .monitor import drift_report

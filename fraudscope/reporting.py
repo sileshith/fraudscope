@@ -25,7 +25,8 @@ def make_report(out,result,prediction,drift):
     top=drift["features"][:7]
     ax[1,1].barh([r["feature"] for r in top][::-1],[r["psi"] for r in top][::-1],color="#087f8c")
     ax[1,1].axvline(.2,color="#dd9730",ls="--");ax[1,1].set(xlabel="Population stability index",title="Train-to-test input drift")
-    fig.suptitle(f"FraudScope | {result['dataset']} | seed {result['seed']} | {result['winner']}",fontsize=15)
+    served=result.get("served_model",result["winner"]); research=result.get("research_winner",result["winner"])
+    fig.suptitle(f"FraudScope | {result['dataset']} | seed {result['seed']} | served {served} | research {research}",fontsize=15)
     fig.savefig(out/"evaluation.png",dpi=170);plt.close(fig)
     cases=json.loads((out/"cases.json").read_text()) if (out/"cases.json").exists() else []
     packed={"metrics":result,"drift":drift,"cases":cases,

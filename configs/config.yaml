@@ -1,0 +1,37 @@
+# Literals that used to live in code. Defaults keep the current reference behavior.
+split:
+  train_end: 0.55
+  calibration_end: 0.70
+  validation_end: 0.80
+lag_days: 2
+capacity: 0.05
+review_fee: 3.0
+false_alarm_friction: 5.0
+fraud_recovery_fraction: 0.8
+logistic:
+  C: 0.3
+  max_iter: 800
+hist_gradient_boosting:
+  max_iter: 160
+  max_leaf_nodes: 15
+  learning_rate: 0.07
+  l2_regularization: 5.0
+  min_samples_leaf: 40
+  early_stopping: false
+isolation_forest:
+  n_estimators: 120
+  max_samples: 2048
+gnn:
+  epochs: 12
+  hidden: 48
+  heads: 4
+  batch_size: 512
+  learning_rate: 0.001
+  weight_decay: 0.001
+demo:
+  rows: 60000
+  seeds: [42, 73, 101]
+serving:
+  seed: 42
+  model: logistic
+  rule: explicit

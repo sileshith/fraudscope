@@ -1,6 +1,16 @@
-# Model card: synthetic reference champion
+# Model card: synthetic reference serving model
 
 **Model:** logistic. **Version:** `synthetic-42-c55a5ec0ad`. **Feature schema:** pit-v1. **Production approved:** no.
+
+## Serving policy
+
+The API, this card, and `applications/workbench/model-data/evidence.json` record one serving policy:
+
+- `served_model: logistic`
+- `serving_seed: 42`
+- `serving_rule: explicit`
+
+Research validation-cost selection stays in `selection_by_seed`. It names no-edge MLP on seeds 42 and 73 and histogram gradient boosting on seed 101. Those names are not the served decision. A bundle whose model name disagrees with this policy is refused at load.
 
 ## Intended use
 
@@ -8,7 +18,7 @@ Prioritize synthetic e-commerce transactions for an analyst review demonstration
 
 ## Training and selection
 
-60,000 simulated events generated with seed 42. 17 point-in-time predictors. All preprocessing is fitted on the training stage. Isotonic calibration uses a later independent stage. Model choice and threshold minimize validation estimated cost under a 5% review target.
+60,000 simulated events generated with seed 42. 17 point-in-time predictors. All preprocessing is fitted on the training stage. Isotonic calibration uses a later independent stage. The served model is the explicit policy above. Its review threshold minimizes validation estimated cost under a 5% review cap. Validation-cost winners from the research comparison are not substituted for it.
 
 | Stage | Rows |
 |---|---:|
@@ -47,7 +57,7 @@ Frozen threshold: 0.511111. Review cost $3, extra legitimate-review friction $5,
 
 Social-engineering behavior in the shifted test period can resemble legitimate transactions. Score calibration and review demand can shift. New or empty feature history can change decisions. Anonymized real-data fields require a separate availability audit. No protected-attribute fairness evaluation is possible from this simulator. The cold-start/unseen-entity slice can be small or absent and is not a guarantee for new populations.
 
-This card describes the original tabular service champion. Version 1.1 separately fits GNN research candidates, documented in GNN_MODEL_CARD.md. No LLM is fitted. Evidence rules are observations, not model attributions. Reference sensitivity is not a causal or additive explanation.
+This card describes the served logistic model named by the explicit serving policy. Version 1.1 separately fits GNN research candidates, documented in GNN_MODEL_CARD.md. No LLM is fitted. Evidence rules are observations, not model attributions. Reference sensitivity is not a causal or additive explanation.
 
 ## Artifact integrity
 

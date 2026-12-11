@@ -10,6 +10,7 @@ from .features import build_features
 from .synthetic import generate
 from .splits import temporal_split
 from .models import Bundle,make_models,raw_score,fit_calibrator,save_bundle
+from .config import load_config,resolve_serving
 from .metrics import evaluate,select_policy,day_bootstrap,review_cost
 from .monitor import reference_profile,drift_report
 from .explain import evidence_brief,reference_sensitivity
@@ -50,14 +51,21 @@ def run_experiment(df,x,numeric,categorical,out,seed=42,dataset="synthetic",time
         table.append(entry)
     # Freeze choice and policy before touching final test outcomes.
     candidates=[r for r in table if "validation" in r]
-    winner=min(candidates,key=lambda r:r["validation"]["estimated_cost"])["model"]
-    model,calibrator,policy=fitted[winner]
+    research_winner=min(candidates,key=lambda r:r["validation"]["estimated_cost"])["model"]
+    decision=resolve_serving(research_winner)
+    served=decision["served_model"]
+    if served not in fitted or fitted[served][1] is None:
+        raise ValueError(f"Serving model {served} is not a calibrated candidate")
+    model,calibrator,policy=fitted[served]
     reference={c:float(x.iloc[idx["train"]][c].median()) for c in numeric}
     reference.update({c:str(x.iloc[idx["train"]][c].mode().iloc[0]) for c in categorical})
-    bundle=Bundle(model,calibrator,list(x.columns),policy,reference,winner,version,dataset,
+    bundle=Bundle(model,calibrator,list(x.columns),policy,reference,served,version,dataset,
                   FEATURE_VERSION if dataset=="synthetic" else "ieee-schema-v1")
-    write_json(out/"selection.json",{"winner":winner,"policy":policy,"validation_results":table,
-               "selection_rule":"lowest estimated validation cost among supervised candidates","test_used_for_selection":False})
+    write_json(out/"selection.json",{"winner":research_winner,"research_winner":research_winner,
+               "served_model":served,"serving_rule":decision["serving_rule"],"serving_seed":decision["serving_seed"],
+               "serving_model_changed":decision["serving_model_changed"],"policy":policy,"validation_results":table,
+               "selection_rule":"research_winner is lowest validation estimated cost; served_model follows configs/config.yaml",
+               "test_used_for_selection":False})
     te=idx["test"];p=bundle.predict(x.iloc[te]);metrics=evaluate(y[te],p,amount[te],policy)
     for row in table:
         m,c,pol=fitted[row["model"]];r=raw_score(m,x.iloc[te],row["model"]=="isolation_forest")
@@ -91,8 +99,10 @@ def run_experiment(df,x,numeric,categorical,out,seed=42,dataset="synthetic",time
                 slices.append({"feature":"account_train_status","value":status,**evaluate(y[te][mask],p[mask],amount[te][mask],policy)})
     ci=day_bootstrap(y[te],p,df.iloc[te][time_col],seed=seed)
     result={"dataset":dataset,"seed":seed,"rows":len(df),"model_version":version,"feature_count":x.shape[1],
-            "feature_names":list(x.columns),"selection_rule":"minimum validation estimated cost",
-            "winner":winner,"split":split,"policy":policy,"test":metrics,"average_precision_day_bootstrap_95pct":ci,
+            "feature_names":list(x.columns),"selection_rule":"research_winner is minimum validation estimated cost; served_model follows the serving policy",
+            "winner":research_winner,"research_winner":research_winner,"served_model":served,
+            "serving_rule":decision["serving_rule"],"serving_seed":decision["serving_seed"],
+            "split":split,"policy":policy,"test":metrics,"average_precision_day_bootstrap_95pct":ci,
             "models":table,"slices":slices,"importance":sorted(importance,key=lambda r:-r["ap_drop_mean"]),
             "data_sha256":data_hash,"source_sha256":source_hash(),"production_approved":False,
             "benchmark_status":"not_run_real_data_required" if dataset=="synthetic" else "local_temporal_benchmark_not_leaderboard"}
@@ -109,19 +119,24 @@ def run_experiment(df,x,numeric,categorical,out,seed=42,dataset="synthetic",time
     if dataset=="synthetic":
         cases=[]
         for pos in np.argsort(-p,kind="stable")[:20]:
-            row=x.iloc[te[pos]].to_dict();decision="review" if p[pos]>=policy["threshold"] else "pass"
+            row=x.iloc[te[pos]].to_dict();case_decision="review" if p[pos]>=policy["threshold"] else "pass"
             cases.append({"transaction_id":df.iloc[te[pos]].transaction_id,"amount":amount[te[pos]],
-                          "observed_label_for_demo":int(y[te[pos]]),"brief":evidence_brief(row,p[pos],decision,version),
+                          "observed_label_for_demo":int(y[te[pos]]),"brief":evidence_brief(row,p[pos],case_decision,version),
                           "reference_sensitivity":reference_sensitivity(bundle,row)})
         write_json(out/"cases.json",cases)
         x.iloc[te].to_csv(out/"holdout_features.csv.gz",index=False,compression="gzip")
     save_bundle(bundle,out/"model.joblib",{"features":list(x.columns),"data_sha256":data_hash,
-                 "source_sha256":source_hash(),"split":split,"seed":seed,"production_approved":False})
+                 "source_sha256":source_hash(),"split":split,"seed":seed,"production_approved":False,
+                 "served_model":served,"serving_rule":decision["serving_rule"],"serving_seed":decision["serving_seed"],
+                 "research_winner":research_winner,"serving_model_changed":decision["serving_model_changed"]})
     from .reporting import make_report
     make_report(out,result,prediction,drift)
     return result
 
-def run_demo(out="reports/demo",n=60000,seeds=(42,73,101)):
+def run_demo(out="reports/demo",n=None,seeds=None):
+    cfg=load_config()["demo"]
+    if n is None: n=int(cfg["rows"])
+    if seeds is None: seeds=tuple(int(s) for s in cfg["seeds"])
     root=Path(out);results=[]
     for seed in seeds:
         print(f"Generating {n:,} synthetic transactions, seed {seed}",flush=True)
@@ -130,10 +145,11 @@ def run_demo(out="reports/demo",n=60000,seeds=(42,73,101)):
         df.to_csv(target/"synthetic_transactions.csv.gz",index=False,compression="gzip")
         result=run_experiment(df,x,NUMERIC,CATEGORICAL,target,seed)
         results.append(result)
-        print(f"{result['winner']}: AP={result['test']['average_precision']:.4f}, ROC-AUC={result['test']['roc_auc']:.4f}",flush=True)
+        print(f"served {result['served_model']} (research winner {result['research_winner']}): AP={result['test']['average_precision']:.4f}, ROC-AUC={result['test']['roc_auc']:.4f}",flush=True)
     summary={"dataset":"synthetic","seeds":list(seeds),"rows_per_seed":n,"total_generated":n*len(seeds),
              "note":"Independent simulated populations. This is not a confidence interval for real-world performance.",
-             "runs":[{"seed":r["seed"],"winner":r["winner"],**r["test"]} for r in results]}
+             "serving":{"model":load_config()["serving"]["model"],"seed":int(load_config()["serving"]["seed"]),"rule":load_config()["serving"]["rule"]},
+             "runs":[{"seed":r["seed"],"winner":r["winner"],"served_model":r["served_model"],**r["test"]} for r in results]}
     for metric in ["average_precision","roc_auc","recall_at_5pct","estimated_savings"]:
         vals=[r["test"][metric] for r in results]
         summary[metric]={"mean":float(np.mean(vals)),"std":float(np.std(vals,ddof=1)) if len(vals)>1 else 0.}

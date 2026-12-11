@@ -1,7 +1,8 @@
 import numpy as np
 import pandas as pd
+from .config import load_config
 
-def temporal_split(df: pd.DataFrame, time_col="event_time", label_time_col="label_available_time", lag_days=2):
+def temporal_split(df: pd.DataFrame, time_col="event_time", label_time_col="label_available_time", lag_days=None, fractions=None):
     """55/15/10/20% of elapsed time, not shuffled row fractions.
 
     Train labels must mature before calibration starts, calibration labels before
@@ -11,7 +12,11 @@ def temporal_split(df: pd.DataFrame, time_col="event_time", label_time_col="labe
     t=df[time_col].to_numpy(float)
     if len(t)<100 or not np.isfinite(t).all() or np.any(np.diff(t)<0) or t[-1]<=t[0]:
         raise ValueError("Need at least 100 finite, sorted, nonconstant event times")
-    b=t[0]+(t[-1]-t[0])*np.array([.55,.70,.80])
+    cfg=load_config()
+    if lag_days is None: lag_days=cfg["lag_days"]
+    if fractions is None:
+        fractions=[cfg["split"]["train_end"],cfg["split"]["calibration_end"],cfg["split"]["validation_end"]]
+    b=t[0]+(t[-1]-t[0])*np.asarray(fractions,float)
     available=df[label_time_col].to_numpy(float) if label_time_col in df else t+lag_days*86400
     if not np.isfinite(available).all() or np.any(available<t):
         raise ValueError("Label availability must be finite and cannot precede event time")

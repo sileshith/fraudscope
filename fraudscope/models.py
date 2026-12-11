@@ -14,6 +14,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import HistGradientBoostingClassifier, IsolationForest
 from sklearn.isotonic import IsotonicRegression
+from .config import load_config
 
 def preprocessing(numeric,categorical):
     return ColumnTransformer([
@@ -23,10 +24,11 @@ def preprocessing(numeric,categorical):
     ])
 
 def make_models(numeric,categorical,seed=42):
+    cfg=load_config(); logistic=cfg["logistic"]; boosting=cfg["hist_gradient_boosting"]; forest=cfg["isolation_forest"]
     return {
-        "logistic":Pipeline([("pre",preprocessing(numeric,categorical)),("model",LogisticRegression(C=.3,max_iter=800,random_state=seed))]),
-        "hist_gradient_boosting":Pipeline([("pre",preprocessing(numeric,categorical)),("model",HistGradientBoostingClassifier(max_iter=160,max_leaf_nodes=15,learning_rate=.07,l2_regularization=5,min_samples_leaf=40,early_stopping=False,random_state=seed))]),
-        "isolation_forest":Pipeline([("pre",preprocessing(numeric,categorical)),("model",IsolationForest(n_estimators=120,max_samples=2048,random_state=seed,n_jobs=1))]),
+        "logistic":Pipeline([("pre",preprocessing(numeric,categorical)),("model",LogisticRegression(C=float(logistic["C"]),max_iter=int(logistic["max_iter"]),random_state=seed))]),
+        "hist_gradient_boosting":Pipeline([("pre",preprocessing(numeric,categorical)),("model",HistGradientBoostingClassifier(max_iter=int(boosting["max_iter"]),max_leaf_nodes=int(boosting["max_leaf_nodes"]),learning_rate=float(boosting["learning_rate"]),l2_regularization=float(boosting["l2_regularization"]),min_samples_leaf=int(boosting["min_samples_leaf"]),early_stopping=bool(boosting["early_stopping"]),random_state=seed))]),
+        "isolation_forest":Pipeline([("pre",preprocessing(numeric,categorical)),("model",IsolationForest(n_estimators=int(forest["n_estimators"]),max_samples=int(forest["max_samples"]),random_state=seed,n_jobs=1))]),
     }
 
 def raw_score(model,x,anomaly=False):
@@ -52,6 +54,8 @@ class Bundle:
 
 def save_bundle(bundle,path,metadata):
     path=Path(path); path.parent.mkdir(parents=True,exist_ok=True)
+    if metadata.get("served_model")!=bundle.model_name:
+        raise ValueError("Serving policy mismatch")
     joblib.dump(bundle,path,compress=3)
     manifest={**metadata,"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),
               "sklearn":sklearn.__version__,"python":platform.python_version(),
@@ -63,7 +67,13 @@ def load_bundle(path):
     path=Path(path); meta=json.loads(path.with_suffix(".json").read_text())
     if hashlib.sha256(path.read_bytes()).hexdigest()!=meta["sha256"]: raise ValueError("Model checksum mismatch")
     if meta["sklearn"]!=sklearn.__version__: raise ValueError("scikit-learn version mismatch. Retrain in this environment.")
-    return joblib.load(path)
+    bundle=joblib.load(path)
+    required=("served_model","serving_rule","serving_seed","research_winner")
+    if any(key not in meta for key in required) or meta["served_model"]!=bundle.model_name or meta["serving_rule"] not in ("explicit","validation_cost"):
+        raise ValueError("Serving policy mismatch")
+    if meta["serving_rule"]=="validation_cost" and meta["research_winner"]!=bundle.model_name:
+        raise ValueError("Serving policy mismatch")
+    return bundle
 
 def fit_calibrator(y,score):
     # Held-out isotonic calibration. Saturation and small-sample risks are documented.

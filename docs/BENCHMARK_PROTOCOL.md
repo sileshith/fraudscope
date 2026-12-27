@@ -1,0 +1,27 @@
+# IEEE-CIS local benchmark protocol
+
+This protocol is fixed before any real held-out test evaluation. It measures fraud detection, not credit risk, and is not a Kaggle leaderboard submission. The public benchmark uses authorized labeled competition training CSVs only. No real-data rows, identifiers, row-level scores, trained models, or individual feature values will be published.
+
+## Data and partitions
+
+Left-join transaction and optional identity data on unique `TransactionID`; sort by relative `TransactionDT`, then `TransactionID`. Keep the original feature-family allowlist; exclude identifiers, outcome and raw time. Preserve missing identity rows. Add log transaction amount, sine/cosine of relative within-day time, and identity/V-family missing counts. Vesta’s anonymized variables cannot be fully verified for timing. No assertion of full point-in-time availability is made.
+
+Use 55/15/10/20% of elapsed time for train/calibration/validation/test. Assume labels mature after two days, purge the immature tail of each pre-test period, and assume labels mature for retrospective test readout. The delay is not a verified IEEE-CIS fact. Use all eligible rows; no outcome-based resampling or downsampling. Refit only on training rows. Two expanding chronological tuning folds occupy the first 50% to 75%, then first 75% to 100%, of the training time span, with the same maturity purge before each fold validation begins. Neither calibration nor final validation/test rows set hyperparameters.
+
+## Candidate models and fixed budget
+
+- Native-categorical LightGBM: numeric float32, native low-cardinality categoricals, training-only relative frequency for categorical fields with more than 64 observed levels. Unseen levels map to missing (low-cardinality) or zero frequency (high-cardinality). No one-hot expansion. Two configurations: 80 trees/31 leaves/0.08 rate, or 140 trees/63 leaves/0.06 rate. Both use 63 bins, minimum child samples 60, feature and row fractions 0.8, bagging every round, L2=2, seed 42, up to four threads. No early stopping or test-driven search.
+- Logit weight-of-evidence scorecard: same train-only categorical/frequency encoder, up to five quantile bins for each numeric feature, explicit missing bin, Laplace smoothing 0.5. Rank by train-only information value, choose at most 24 features with positive IV (ties by name), fit unweighted logistic regression with C in {0.1, 1.0}. This is an interpretable fraud classifier, not a credit underwriting or regulated credit scorecard.
+- Four candidate configurations total, each evaluated in two time-ordered training-only folds. Choose separately within each family by mean raw validation AP across the two folds, ties by predeclared order. Fit the chosen configuration on all mature training rows.
+
+## Calibration, selection and single readout
+
+Fit isotonic and Platt (logistic regression on raw margins) using calibration rows only. Select the method for each model by lower validation Brier score, ties favor Platt. Use raw margins for all ranking metrics, irrespective of calibration ties. Choose the probability threshold on validation only, using the existing cost rule with 5% capacity, $3 review fee, $5 additional legitimate-review friction and 80% recovery. Select the lower-validation-cost model, ties by model name. The threshold is fixed on test; test review rate can exceed 5%. The retrospective top-5% rank diagnostic is distinct from the threshold policy.
+
+Before computing held-out metrics, write aggregate tuning, calibration, and selection evidence. Evaluate both families once in one predeclared readout; report AP, ROC-AUC, Gini (2 AUC minus 1), KS (max TPR minus FPR), Brier, equal-width reliability bins, top-5% recall/precision/fraud value capture, fixed-threshold review and cost. Report 200 seeded day-cluster bootstrap percentile intervals for all primary metrics and paired LightGBM-minus-scorecard differences, using identical sampled days. Intervals do not cover dataset representativeness or dependence beyond a day. Compute weekly score performance and PSI using fixed train-score quantile bins, and cost sensitivity for review fees $1/$3/$10 and recoveries 30%/50%/80%. For 0-, 7-, and 14-day delay sensitivity, use the primary tuned configurations, refit train/calibration/validation stages under each assumed delay, and evaluate the same prospective test period in this same predeclared readout. No delay-specific test tuning or post-hoc model changes.
+
+Explain the scorecard with aggregate score-band reason profiles (highest mean positive log-odds contributions, suppress bands with fewer than 30 records); these are anonymized cohort-level illustrations, not individual reason codes or row-level predictions. Use bounded permutation importance for LightGBM on at most 2,000 validation rows, 12 split-importance-selected features, and one repeat. Record full process peak RSS and timed stages; no claim of deployment latency. Save only aggregate JSON and plots. No real model or predictions are serialized. Record input file SHA-256, split counts/prevalence, seed, dependency versions, source hash and implementation commit.
+
+## Release rules
+
+Do not use test results to change model or protocol. If a failure after the first test evaluation requires a rerun, document the error and reason, retain the original evidence, and label the rerun. Do not claim credit-risk experience or an operationally validated fraud system. Use only authorized local inputs and aggregate outputs; maintain AI-assisted disclosure and synthetic labels.

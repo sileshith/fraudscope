@@ -1,6 +1,5 @@
 """Evidence briefs are deterministic and do not invent fraud narratives."""
 
-import numpy as np
 import pandas as pd
 
 POLICIES = {

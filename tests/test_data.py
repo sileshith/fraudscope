@@ -103,3 +103,15 @@ def test_temporal_split_maturity_and_disjointness():
         df.iloc[ix["validation"]].event_time.max()
         < df.iloc[ix["test"]].event_time.min()
     )
+
+
+def test_legitimate_sharing_is_opt_in_and_preserves_other_draws():
+    original = generate(5000, 7)
+    alternative = generate(5000, 7, legitimate_shared_devices=True)
+    ordinary = alternative.scenario_audit_only == "ordinary"
+    assert not original.loc[ordinary, "device_id"].str.startswith("shared_").any()
+    assert alternative.loc[ordinary, "device_id"].str.startswith("shared_").any()
+    pd.testing.assert_frame_equal(
+        original.drop(columns="device_id"), alternative.drop(columns="device_id")
+    )
+    pd.testing.assert_frame_equal(original, generate(5000, 7))

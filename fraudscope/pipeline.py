@@ -266,12 +266,14 @@ def run_experiment(
     return result
 
 
-def run_demo(out="reports/demo", n=60000, seeds=(42, 73, 101)):
+def run_demo(
+    out="reports/demo", n=60000, seeds=(42, 73, 101), *, legitimate_shared_devices=False
+):
     root = Path(out)
     results = []
     for seed in seeds:
         print(f"Generating {n:,} synthetic transactions, seed {seed}", flush=True)
-        df = generate(n, seed)
+        df = generate(n, seed, legitimate_shared_devices=legitimate_shared_devices)
         x = build_features(df)
         target = root / f"seed_{seed}"
         target.mkdir(parents=True, exist_ok=True)
@@ -286,6 +288,7 @@ def run_demo(out="reports/demo", n=60000, seeds=(42, 73, 101)):
         )
     summary = {
         "dataset": "synthetic",
+        "legitimate_shared_devices": legitimate_shared_devices,
         "seeds": list(seeds),
         "rows_per_seed": n,
         "total_generated": n * len(seeds),

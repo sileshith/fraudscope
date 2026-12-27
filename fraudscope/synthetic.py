@@ -4,7 +4,13 @@ import numpy as np
 import pandas as pd
 
 
-def generate(n: int = 60000, seed: int = 42, days: int = 120) -> pd.DataFrame:
+def generate(
+    n: int = 60000,
+    seed: int = 42,
+    days: int = 120,
+    *,
+    legitimate_shared_devices: bool = False,
+) -> pd.DataFrame:
     if n < 1000 or days < 20:
         raise ValueError("Use at least 1000 transactions and 20 days")
     rng = np.random.default_rng(seed)
@@ -41,6 +47,13 @@ def generate(n: int = 60000, seed: int = 42, days: int = 120) -> pd.DataFrame:
             if intent[i]
             else f"new_{rng.integers(0,accounts*2)}"
         )
+    if legitimate_shared_devices:
+        # Independent RNG preserves every other original scenario draw.
+        sharing = np.random.default_rng(np.random.SeedSequence([seed, 2026]))
+        ordinary_fresh = np.flatnonzero(fresh & ~intent)
+        chosen = ordinary_fresh[sharing.random(len(ordinary_fresh)) < 0.25]
+        for i in chosen:
+            devices[i] = f"shared_{sharing.integers(0, 80)}"
     distance = rng.exponential(28, n)
     far = rng.random(n) < np.where(takeover | testing, 0.65, 0.09)
     distance[far] = rng.uniform(200, 9000, far.sum())

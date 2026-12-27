@@ -3,10 +3,12 @@ Run with the original fraudscope package importable. No retraining occurs here.
 """
 
 from pathlib import Path
-import argparse, json, joblib, hashlib
+import argparse
+import json
+import joblib
+import hashlib
 import numpy as np
 import pandas as pd
-import torch
 from fraudscope.features import build_features
 from fraudscope.gnn import load_weights, tensors, predict, MODES
 from fraudscope.graph_data import TemporalGraph

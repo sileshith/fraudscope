@@ -1,7 +1,8 @@
 """Create a reproducible source download without runtime state or Site identity."""
 
 from pathlib import Path
-import zipfile, json
+import zipfile
+import json
 
 root = Path(__file__).resolve().parents[1]
 out = root / "public/downloads/fraudscope-live-source.zip"

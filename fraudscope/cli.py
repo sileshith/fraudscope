@@ -10,9 +10,10 @@ def main():
     demo.add_argument("--rows", type=int, default=60000)
     demo.add_argument("--seeds", type=int, nargs="+", default=[42, 73, 101])
     demo.add_argument("--out", default="reports/demo")
+    demo.add_argument("--legitimate-shared-devices", action="store_true")
     ieee = subs.add_parser("benchmark")
     ieee.add_argument("--data", required=True)
-    ieee.add_argument("--out", default="reports/ieee")
+    ieee.add_argument("--out", default="reports/ieee_summary")
     ieee.add_argument("--seed", type=int, default=42)
     ieee.add_argument("--label-lag-days", type=float, default=2)
     monitor = subs.add_parser("monitor")
@@ -29,7 +30,17 @@ def main():
     if args.command == "demo":
         from .pipeline import run_demo
 
-        print(json.dumps(run_demo(args.out, args.rows, args.seeds), indent=2))
+        print(
+            json.dumps(
+                run_demo(
+                    args.out,
+                    args.rows,
+                    args.seeds,
+                    legitimate_shared_devices=args.legitimate_shared_devices,
+                ),
+                indent=2,
+            )
+        )
     elif args.command == "benchmark":
         if args.label_lag_days < 0:
             p.error("label lag cannot be negative")

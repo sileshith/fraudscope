@@ -4,8 +4,6 @@ import hashlib
 import json
 import platform
 import joblib
-import numpy as np
-import pandas as pd
 import sklearn
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline

@@ -5,7 +5,7 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "2")
 import pytest
 from fraudscope.synthetic import generate
 from fraudscope.features import build_features
-from fraudscope.contracts import NUMERIC, CATEGORICAL, RAW_COLUMNS
+from fraudscope.contracts import NUMERIC, CATEGORICAL
 from fraudscope.pipeline import run_experiment
 
 

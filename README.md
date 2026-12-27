@@ -1,86 +1,68 @@
-# FraudScope: Fraud Detection with Temporal Graph Neural Networks
+# FraudScope | Temporal fraud prediction and analyst review
 
-A fraud investigation workbench and reproducible machine-learning research reference by Sileshi Hirpa. FraudScope ranks transactions for limited analyst review, compares temporal graph models with tabular baselines, and makes evaluation and serving controls inspectable.
+A reproducible fraud detection study by Sileshi Hirpa. The primary experiment compares predictive models on authorized real IEEE-CIS transactions. A separate synthetic investigation workbench demonstrates point-in-time features, historical links, shadow graph scoring and human review controls. Neither system is approved for financial decisions.
 
-[GitHub](https://github.com/sileshith/fraudscope) · [Checks](https://github.com/sileshith/fraudscope/actions) · [Portfolio](https://hirpadata.com) · [Private application](https://fraudscope-sileshi.bronze-gull-3170.chatgpt.site/) · [Mastery guide](docs/MASTERY_GUIDE.md)
+[Audit](docs/AUDIT.md) · [Benchmark protocol](docs/BENCHMARK_PROTOCOL.md) · [Interview guide](docs/INTERVIEW_GUIDE.md) · [CI](https://github.com/sileshith/fraudscope/actions)
 
-**All measured performance is synthetic. Real IEEE-CIS performance remains unmeasured. This is a production-oriented reference, not an approved system for real financial decisions.** The hosted app remains owner-private. ChatGPT sign-in alone does not give visitors access. Arrange an owner screen share.
+## Real-data benchmark
 
-## Business problem and architecture
+**Problem:** prioritize likely fraud for a limited analyst review budget while maintaining measurable ranking, probability calibration and cost assumptions. No credit underwriting or actual fraud recoveries are claimed.
 
-Fraud teams have finite review capacity. False positives consume analyst time, while missed fraud carries modeled loss. FraudScope evaluates ranking within a 5% review budget separately from a frozen, validation-selected threshold and estimated cost.
+IEEE-CIS provides labeled payment transactions and optional anonymized identity fields. The pipeline validates keys and labels, left-joins identity rows, creates numeric and categorical variables, frequency-encodes high-cardinality fields using training rows only, and compares native-categorical LightGBM with a weight-of-evidence logistic scorecard. Training, calibration, validation and testing are chronological (55/15/10/20% of elapsed time) with an assumed two-day label-maturity delay. Tuning uses expanding training-only folds. Raw scores rank transactions, and calibrated probabilities set the validation-selected review policy. Both models use the same untouched held-out period.
 
-The React/TypeScript [workbench](applications/workbench) runs on Cloudflare Workers with D1 storage. It supports a transaction queue, evidence, historical account/device links, saved reviews, CSV exports, dashboards and audit verification. An active calibrated logistic model supplies saved review decisions. Risk-gated temporal attention supplies **shadow scores**. Four neural models can be compared for a case without changing its saved decision. No payment processor is connected and no payment is automatically blocked.
+<!-- IEEE_RESULTS_START -->
+Evaluated **590,540 labeled transactions** (3.50% fraud overall). The held-out period contains 104,637 transactions (3.40% fraud). The validation-cost selection was **lightgbm**.
 
-The Python package provides simulation, point-in-time features, chronological evaluation, calibration, graph experiments, structural stress analysis, a FastAPI reference and an IEEE-CIS adapter. Offline research candidates do not automatically become the live decision model.
-
-## Data, evaluation and synthetic results
-
-The recorded comparison uses three synthetic populations of 60,000 transactions each over 120 days, with seeds 42, 73 and 101. Features use information available before each transaction. Training, calibration, validation and testing use 55/15/10/20% of elapsed time, with purges for an assumed two-day label delay. The delay, 5% budget and costs are experiment assumptions.
-
-Baselines are logistic regression, histogram gradient boosting and Isolation Forest. Neural models are a no-edge MLP, relational GraphSAGE-style aggregation, temporal relation attention and risk-gated temporal attention. The graph is a one-hop transaction projection with account/device relations, historical windows and bounded neighborhoods. Full HGT and persistent-memory TGN are research directions, not implemented architectures.
-
-| Model | Mean AP | Mean recall within top 5% |
+| Metric | LightGBM (95% interval) | WoE logistic scorecard (95% interval) |
 |---|---:|---:|
-| Gradient boosting | 0.4855 | 50.69% |
-| No-edge MLP | 0.4942 | 52.84% |
-| Relational GraphSAGE-style aggregation | 0.4974 | 53.95% |
+| Average precision | 0.4973 [0.4611, 0.5325] | 0.1839 [0.1570, 0.2159] |
+| ROC-AUC | 0.8921 [0.8835, 0.8997] | 0.7713 [0.7590, 0.7848] |
+| Gini | 0.7841 [0.7669, 0.7994] | 0.5425 [0.5181, 0.5696] |
+| KS | 0.6234 [0.6045, 0.6444] | 0.4037 [0.3788, 0.4333] |
+| Brier (lower is better) | 0.0232 [0.0218, 0.0243] | 0.0302 [0.0285, 0.0317] |
+| Recall in top 5% | 54.66% [52.46%, 56.59%] | 34.00% [30.06%, 37.05%] |
+| Precision in top 5% | 37.22% [33.70%, 40.10%] | 23.15% [19.92%, 26.48%] |
+| Fraud value captured in top 5% | 46.31% [41.94%, 49.36%] | 16.34% [13.83%, 18.80%] |
 
-Source: [deployed evidence export](applications/workbench/model-data/evidence.json) and [recovered summary](reports/gnn/multi_seed_summary.json). These descriptive three-seed means do not establish statistical significance or real-data performance. **No GNN won overall validation cost:** the MLP won seeds 42/73 and gradient boosting won seed 101. The workbench retains its original logistic policy.
+Paired AP difference (LightGBM minus scorecard): **+0.3134** (95% day-cluster interval [+0.2825, +0.3352]). LightGBM had higher test AP.
 
-Structural tests distinguish graph changes, embedding drift, score drift and threshold flips with frozen weights, calibration and thresholds. The deployment contains 12 raw seed-42 stress draws. Historical three-seed chart means are preserved separately with [recovery provenance](reports/recovery/structural_chart.json). Original raw three-seed stress files and Python checkpoints were not recovered. Research commands below regenerate them.
+The original preprocessing would create a 1,431-column float64 training matrix (3.98 GB, calculated from fitted category counts). The new encoded training frame occupied 0.58 GB; full benchmark peak process RSS was 9.69 GB. Elapsed runtime before plotting: 3.1 minutes on the recorded environment. These are different memory scopes, not equivalent peak-memory comparisons.
 
-## Verify the workbench without retraining
+Source: [aggregate JSON](reports/ieee_summary/summary.json), [pre-test selection](reports/ieee_summary/selection.json), and [reliability plot](reports/ieee_summary/reliability.png).
+<!-- IEEE_RESULTS_END -->
 
-Use **Node 22.13 or later** and **pnpm 11.25.0**, as declared by the project. Install the pinned package manager through your existing Node installation if needed. The local adapter uses Node's SQLite API.
+![Held-out probability reliability by model](reports/ieee_summary/reliability.png)
+
+[Weekly performance and score stability chart](reports/ieee_summary/weekly_monitoring.png)
+
+A five-percent retrospective ranking is distinct from the fixed review threshold. The cost rule, day-cluster bootstrap intervals, label-delay sensitivity, population stability, weekly metrics, training-only variable selection and anonymized aggregate reason profiles are saved with the result. Vesta's anonymized variables cannot be fully checked for timing; the chronological split does not establish full point-in-time feature availability. This is **fraud detection** and does not demonstrate credit-risk scorecard experience.
+
+## Reproduce
+
+Use Python 3.12. On macOS, install LightGBM's OpenMP runtime first (`brew install libomp`). No GPU is required for the primary benchmark; PyTorch is optional for the graph research.
+
+| Task | Command from repository root |
+|---|---|
+| Setup | `python3.12 -m venv .venv && .venv/bin/python -m pip install -r requirements.dev.lock && .venv/bin/python -m pip install -e . --no-deps` |
+| Tests | `.venv/bin/python -m pytest` |
+| Synthetic demo | `.venv/bin/python -m fraudscope.cli demo --rows 60000 --seeds 42 73 101` |
+| IEEE benchmark | `.venv/bin/python -m fraudscope.cli benchmark --data /path/to/authorized/ieee-csvs --out reports/ieee_local_run` |
+| Verify README evidence | `.venv/bin/python scripts/update_readme_results.py --check` |
+
+Obtain authorized files from the [Kaggle IEEE-CIS data page](https://www.kaggle.com/competitions/ieee-fraud-detection/data). Supply `train_transaction.csv` and preferably `train_identity.csv`. Use a fresh output folder for each authorized run; preserve the published aggregate results and disclose any new held-out evaluation. No Kaggle data, row-level predictions, or real trained model is in this repository. The benchmark writes only aggregate JSON and a reliability plot. See [run details](docs/IEEE_BENCHMARK.md).
+
+## Secondary research: synthetic workbench and temporal graphs
+
+The [workbench](applications/workbench) is a separate synthetic-data demonstration using the unchanged `pit-v1` feature contract and exported logistic/GNN models. Active logistic review decisions remain distinct from GNN shadow scores. The [three-seed synthetic evidence](reports/gnn/multi_seed_summary.json) does not establish a graph advantage on real data or justify model promotion. The original simulator is reproducible; `--legitimate-shared-devices` creates an alternative sharing assumption, not a replication of IEEE-CIS.
+
+With Node 22.13+ and pnpm 11.25.0, run from `applications/workbench`:
 
 ```bash
-cd applications/workbench
-pnpm install --frozen-lockfile
-cp -n .openai/hosting.example.json .openai/hosting.json
-pnpm test
-pnpm run check
-pnpm run review:verify
+pnpm install --frozen-lockfile && cp -n .openai/hosting.example.json .openai/hosting.json && pnpm test && pnpm run check && pnpm run review:verify
 ```
 
-Expected: 12 application tests pass, TypeScript exits successfully, and `REVIEWER TOUR PASSED` reports 24 transactions and 25 audit records. Tests include 80 model-parity cases and a 48-event independent Python parity replay. The tour exercises the API with isolated SQLite storage. It does not test hosted sign-in, target-scale Cloudflare D1 or network performance.
+The isolated local tour verifies scoring, model parity, retries, review state and audit integrity. It is not a live hosted or load test. See [hiring-manager review](docs/HIRING_MANAGER_REVIEW.md) and [synthetic GNN evidence](docs/GNN_MODEL_CARD.md).
 
-The [private app](https://fraudscope-sileshi.bronze-gull-3170.chatgpt.site/) and [handbook](https://fraudscope-sileshi.bronze-gull-3170.chatgpt.site/handbook) require owner-authorized access. New deployments need their own Site identity and storage setup. Public source contains a hosting example without a personal Site ID.
+## Scope and integrity
 
-## Research reproduction
-
-From the repository root, use Python 3.12:
-
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.dev.lock
-python -m pip install -e . --no-deps
-export OMP_NUM_THREADS=2
-export OPENBLAS_NUM_THREADS=2
-python -m pytest
-python -m fraudscope.cli demo --rows 60000 --seeds 42 73 101
-```
-
-Fresh recovery checks on the Intel Mac passed **41 tests, with one module skipped** because PyTorch was unavailable. For the locked GNN environment, use Linux CPU, install `requirements.gnn.lock`, then run:
-
-```bash
-python -m pytest
-python scripts/run_gnn.py --rows 60000 --seeds 42 73 101 --epochs 12
-```
-
-The GNN lock does not install on an Intel Mac as written. Read [GNN_QUICKSTART.md](docs/GNN_QUICKSTART.md). The full historical 50-check suite and new GNN training were not rerun during recovery.
-
-The tabular command generates the model needed by the FastAPI reference. Load only trusted joblib files in compatible environments. The workbench includes exported model weights and requires no Python training for local verification. Model export scripts expecting Python checkpoints require regenerated reports first.
-
-For IEEE-CIS, place authorized transaction and optional identity CSVs under `data/ieee`, then run `python -m fraudscope.cli benchmark --data data/ieee --out reports/ieee --label-lag-days 2`. The adapter joins on `TransactionID`. An artificial schema test does not establish real IEEE-CIS performance. Read the [benchmark protocol](docs/IEEE_BENCHMARK.md).
-
-## Review and release boundary
-
-Start with the [hiring-manager walkthrough](docs/HIRING_MANAGER_REVIEW.md), [mastery guide](docs/MASTERY_GUIDE.md), [PowerPoint](presentations/FraudScope_Employer_Presentation.pptx) and [matching PDF](presentations/FraudScope_Employer_Presentation.pdf).
-
-This release recovers deployed source commit `cfe59beffa54d7693026c5ac7b1668e5adb9971a` and its included Python research. It adds a freshly verified local tour, documentation and presentation exports. The original Library ZIP could not be downloaded through the connected browser. This is **not a byte-for-byte recovery of that complete archive**. Read [recovery evidence and gaps](docs/RECOVERY_STATUS.md). Historical validation files retain their original meaning and do not substitute for fresh checks.
-
-Real deployment still requires authorized data, feature-timing validation, load tests, recovery drills, external audit anchoring and independent security/model-risk review. Internal hashes cannot detect a complete privileged rewrite without an external anchor. See [production readiness](docs/PRODUCTION_READINESS.md).
-
-This is an AI-assisted reference. Present work you can independently explain and reproduce. Original code and synthetic examples use the included [MIT license](LICENSE). Dependencies and datasets retain their terms. See [primary sources](docs/SOURCES.md).
+This is an AI-assisted engineering and research reference. Present work you can independently explain and reproduce. Model selection precedes final testing; all published performance is tied to aggregate evidence. The original synthetic exports remain unchanged. A real operational deployment would require documented feature timestamps, verified outcome availability, cost validation, security/model-risk review and load testing. Original code and synthetic examples are MIT licensed. Data and dependencies retain their own terms. See [sources](docs/SOURCES.md) and [release scope](docs/RELEASE_SCOPE.md).

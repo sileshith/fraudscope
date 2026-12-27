@@ -71,7 +71,7 @@ Do not repeatedly tune against the bundled final holdout and call it an untouche
 
 ## 8. Move to real data
 
-Run IEEE-CIS as a separate benchmark. Then follow `REAL_DATA_MIGRATION.md` for an operational dataset with true event timestamps, label-availability timestamps, consented fields, and documented interventions. The competition data cannot establish live feature availability or deployment suitability by itself.
+Use the separate IEEE-CIS benchmark and its saved aggregate evidence. Then follow `REAL_DATA_MIGRATION.md` for an operational dataset with true event timestamps, label-availability timestamps, consented fields, and documented interventions. The competition data cannot establish live feature availability or deployment suitability by itself.
 
 ## Suggested four-week study schedule
 

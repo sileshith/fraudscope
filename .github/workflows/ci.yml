@@ -36,6 +36,7 @@ jobs:
       - run: ruff check fraudscope tests scripts applications/workbench/scripts/*.py
       - run: ruff format --check fraudscope tests scripts applications/workbench/scripts/*.py
       - run: python -m pytest
+      - run: python scripts/update_readme_results.py --check
   graph:
     runs-on: ubuntu-latest
     env:

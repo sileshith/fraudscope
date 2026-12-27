@@ -34,7 +34,7 @@ For the validation-selected graph model, delete or causally rewire 10% and 30% o
 
 ## Benchmark and operational boundaries
 
-The optional IEEE-CIS adapter uses weak composite proxies: card1/card2/addr1 and DeviceInfo/id_31. They are anonymized attribute groups, not verified account or device identities. Real IEEE-CIS files were not supplied and no real benchmark score is claimed. An artificial-schema smoke run exercises the graph route. The assumed two-day label lag must be tested against actual outcome timestamps.
+The optional IEEE-CIS adapter uses weak composite proxies: card1/card2/addr1 and DeviceInfo/id_31. They are anonymized attribute groups, not verified account or device identities. No real IEEE-CIS graph benchmark is claimed. The primary real-data evaluation uses separate tabular models. An artificial-schema smoke run exercises the graph route. The assumed two-day label lag must be tested against actual outcome timestamps.
 
 No online graph feature store, incremental neighborhood service, graph-specific latency/load test, distributed state, recurrent memory, fresh-label feedback retraining or production model promotion is provided. The service's tabular parity checks do not validate graph serving. Those are separate release gates.
 

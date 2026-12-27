@@ -86,17 +86,17 @@ Use `docs/HIRING_MANAGER_REVIEW.md` for exact first-clone and existing-checkout 
 
 For the workbench, install pnpm 11.25.0 under Node 22.13+, run frozen installation, copy the hosting example without overwriting an existing config, then run tests, TypeScript and the local reviewer tour. Expect 12 passing application tests and REVIEWER TOUR PASSED with 24 events and 25 audit records. Independent parity covers 80 fixture cases and a 48-event raw-event replay, including prior features and GNN inference.
 
-For Python, use a separate Python 3.12 environment with the development lockfile and editable installation. The fresh Intel Mac recovery run passed 41 tests with one PyTorch module skipped. Use the declared Linux CPU lock for GNN testing and training. The historical 50-check total is not a fresh Mac result.
+For Python, use a separate Python 3.12 environment with the development lockfile and editable installation. Use the declared Linux CPU lock for optional GNN testing and training. Check the current CI and saved audit evidence for verification scope.
 
 Run the tabular demo before expecting a Python service model or checkpoint-dependent exports. For matching research scope, use 60,000 rows, seeds 42/73/101 and 12 neural epochs. A 12,000-row, three-epoch run is a smoke experiment with different metrics. Keep it in a separate output directory. Never overwrite historical outputs merely to obtain a desired score.
 
-The notebooks contain historical execution outputs. Their re-execution was not completed during this recovery. Review missing-artifact assumptions before running them. The original full archive, checkpoints and some reports remain pending recovery.
+The notebooks contain historical synthetic execution outputs; re-execution is a separate task. Regenerate prerequisite artifacts before running them.
 
 ## 10. Demonstration script
 
-Open with the business constraint and synthetic-data boundary. Show the active policy and shadow model distinction. Replay the bounded feed, open a transaction and explain two concrete features. Inspect its historical graph, compare neural scores and save an analyst review. Export records and verify the audit. Finish with the cost-selection result and the real-data evaluation gap.
+Open with the business constraint and synthetic-data boundary. Show the active policy and shadow model distinction. Replay the bounded feed, open a transaction and explain two concrete features. Inspect its historical graph, compare neural scores and save an analyst review. Export records and verify the audit. Finish with the synthetic cost-selection result and contrast it with the separately evaluated real benchmark.
 
-The hosted demo is owner-private. Arrange a screen share rather than promising an unrestricted link. Repeated replay clicks add events to the current workspace. For a reproducible empty-state backend demonstration, use the local reviewer tour, which operates on isolated SQLite storage.
+For a reproducible empty-state backend demonstration, use the local reviewer tour, which operates on isolated SQLite storage.
 
 Rehearse a fallback using the PowerPoint, PDF and terminal tour. State clearly when you are showing saved results versus live behavior. Do not characterize in-process API checks as load testing or full hosted browser testing.
 
@@ -126,10 +126,10 @@ Reproduce the 5% ranking metric from saved scores and compare it with the fixed-
 
 For stability research, distinguish adjacency displacement from embedding and decision drift, inspect cases close to the threshold, and design a realistic link-error process. A later matched-retraining study should separate optimization variability, data variability and structural perturbation. Write the hypothesis and protocol before looking at the new test results.
 
-For authorized IEEE-CIS data, inspect `TransactionID` joins, missing identity matches and proxy semantics. Avoid treating an artificial schema fixture as benchmark evidence. No real benchmark score should appear in the portfolio until a reproducible authorized run exists.
+For authorized IEEE-CIS data, inspect `TransactionID` joins, missing identity matches and proxy semantics. Avoid treating an artificial schema fixture as benchmark evidence. Use the separately saved authorized IEEE benchmark evidence for real-data claims.
 
 ## Sources and evidence
 
-Implementation and numerical sources are in the repository, especially `applications/workbench/model-data/evidence.json`, `parity-report.json`, `docs/RECOVERY_STATUS.md` and `reports/recovery/structural_chart.json`. Research attribution is documented in `docs/SOURCES.md`.
+Implementation and numerical sources are in the repository, especially `applications/workbench/model-data/evidence.json`, `parity-report.json`, `docs/RELEASE_SCOPE.md` and `reports/recovery/structural_chart.json`. Research attribution is documented in `docs/SOURCES.md`.
 
-Primary sources verified during recovery include RGH-GNN (https://arxiv.org/abs/2610.27107), BRIGHT (https://arxiv.org/abs/2205.13084), TGN (https://arxiv.org/abs/2006.10637), HGT (https://arxiv.org/abs/2003.01332), and THGT-FD (https://arxiv.org/abs/2609.07100). They motivate design discussion; their dataset scores are not FraudScope results. IEEE-CIS's official data source is https://www.kaggle.com/competitions/ieee-fraud-detection/data.
+Primary sources include RGH-GNN (https://arxiv.org/abs/2610.27107), BRIGHT (https://arxiv.org/abs/2205.13084), TGN (https://arxiv.org/abs/2006.10637), HGT (https://arxiv.org/abs/2003.01332), and THGT-FD (https://arxiv.org/abs/2609.07100). They motivate design discussion; their dataset scores are not FraudScope results. IEEE-CIS's official data source is https://www.kaggle.com/competitions/ieee-fraud-detection/data.

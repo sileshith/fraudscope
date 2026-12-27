@@ -18,3 +18,15 @@ next-env.d.ts
 applications/workbench/.openai/hosting.json
 data/ieee/
 .DS_Store
+
+# Private data and local run artifacts
+.mplcache/
+reports/ieee/
+reports/demo*/
+reports/ieee-gnn*/
+*.joblib
+*.pkl
+*.pt
+*.pth
+*.csv
+*.csv.gz

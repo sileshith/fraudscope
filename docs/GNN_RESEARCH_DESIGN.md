@@ -79,7 +79,7 @@ python scripts/run_gnn.py --ieee-data data/ieee \
   --out reports/ieee_gnn --seeds 42 --label-lag-days 2
 ```
 
-This trains a new model using the IEEE feature schema. The real dataset has not been run. The full dense feature matrix and tensor gathers can require substantial memory. The two-day outcome delay remains an assumption. The graph adapter does not automatically create an IEEE-compatible online service.
+This trains a new model using the IEEE feature schema. No real IEEE-CIS GNN result is claimed; the separate tabular benchmark is the primary real-data evaluation. The full dense feature matrix and tensor gathers can require substantial memory. The two-day outcome delay remains an assumption. The graph adapter does not automatically create an IEEE-compatible online service.
 
 ## Connection to your signed and directed GNN research
 

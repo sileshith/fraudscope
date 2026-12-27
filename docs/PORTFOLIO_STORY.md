@@ -2,7 +2,7 @@
 
 ## Project explanation
 
-FraudScope is a fraud review system built around time-correct data, calibrated predictions and a limited analyst budget. The reference evaluates three original model families and four added neural candidates. It serves the original selected supervised model through a validated API and monitors changes in data and review demand. The offline GNN research track adds learned relation messages and structural sensitivity experiments. A separate adapter supports local IEEE-CIS benchmarking after authorized data is supplied.
+FraudScope is a fraud review system built around time-correct data, calibrated predictions and a limited analyst budget. The reference evaluates three original model families and four added neural candidates. It serves the original selected supervised model through a validated API and monitors changes in data and review demand. The offline GNN research track adds learned relation messages and structural sensitivity experiments. The separate real IEEE-CIS benchmark compares LightGBM and a WoE logistic scorecard.
 
 This initial reference was prepared with AI assistance as a learning foundation. Before listing it as independent experience, reproduce it, understand each component, and make documented improvements of your own.
 
@@ -29,7 +29,7 @@ This initial reference was prepared with AI assistance as a learning foundation.
 
 **Is this production ready?** It is an end-to-end, locally tested engineering reference. Real data, target infrastructure, capacity controls, privacy/security review, and operational acceptance are still required.
 
-**What is the IEEE-CIS score?** It is pending. The adapter is tested on artificial schema fixtures. No real score has been fabricated.
+**What is the IEEE-CIS score?** See the generated README result table and `reports/ieee_summary/summary.json`. Artificial fixtures validate plumbing only.
 
 ## After you independently reproduce and extend it
 

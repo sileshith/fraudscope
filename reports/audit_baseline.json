@@ -1,0 +1,64 @@
+{
+  "source_commit": "7a9bd1c85c1d664b9cb56ea77704db64fc5d4464",
+  "python_baseline": {
+    "tests": "42",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "1",
+    "time": "26.622"
+  },
+  "ruff_0_6_9": {
+    "E702": 259,
+    "E701": 82,
+    "E402": 7,
+    "F401": 5
+  },
+  "fixture_calibration_comparison": {
+    "original_synthetic_fixture": [
+      {
+        "model": "logistic",
+        "validation_raw_ap": 0.5798426691000276,
+        "test_raw_ap": 0.44280331689337665,
+        "validation_calibrated_ap": 0.5147958149267202,
+        "test_calibrated_ap": 0.4060445456491802
+      },
+      {
+        "model": "hist_gradient_boosting",
+        "validation_raw_ap": 0.5549447438334224,
+        "test_raw_ap": 0.4105566291003063,
+        "validation_calibrated_ap": 0.5296719365683252,
+        "test_calibrated_ap": 0.3560178606287304
+      },
+      {
+        "model": "isolation_forest",
+        "validation_raw_ap": 0.42091316812028434,
+        "test_raw_ap": 0.425402991205797,
+        "validation_calibrated_ap": null,
+        "test_calibrated_ap": 0.425402991205797
+      }
+    ],
+    "artificial_ieee_schema_fixture_not_real_data": [
+      {
+        "model": "logistic",
+        "validation_raw_ap": 0.11499827676887492,
+        "test_raw_ap": 0.07418411815610192,
+        "validation_calibrated_ap": 0.10585714285714286,
+        "test_calibrated_ap": 0.07672978977091043
+      },
+      {
+        "model": "hist_gradient_boosting",
+        "validation_raw_ap": 0.10366432093288414,
+        "test_raw_ap": 0.07133761269341647,
+        "validation_calibrated_ap": 0.10308461368815702,
+        "test_calibrated_ap": 0.0761550737969844
+      },
+      {
+        "model": "isolation_forest",
+        "validation_raw_ap": 0.093634705444693,
+        "test_raw_ap": 0.09459359538943768,
+        "validation_calibrated_ap": null,
+        "test_calibrated_ap": 0.09459359538943768
+      }
+    ]
+  }
+}

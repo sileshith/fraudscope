@@ -1,0 +1,45 @@
+{
+  "verified_tree": "f939b94789db4ddca12a957a77694f76b7351d1d",
+  "verified_checkout_commit": "3145291168799080448cd01662a3285b76a702ca",
+  "fresh_checkout": true,
+  "local_python": {
+    "python": "3.12.16",
+    "exact_dev_lock_pins_checked": 73,
+    "pin_mismatches": 0,
+    "passed": 46,
+    "skipped": 1,
+    "note": "Fresh offline wheel installation unavailable; checks used the exact preinstalled lock versions and local LightGBM/Ruff distributions. No data was used by tests."
+  },
+  "local_optional_graph": {
+    "passed": 16,
+    "python": "3.11.13",
+    "torch": "2.2.2",
+    "note": "Separate installed Intel Mac environment; first attempt lacked pydantic, dependency supplied locally and rerun passed. This is not the locked Linux GPU/CPU verification."
+  },
+  "workbench": {
+    "node": "24.24.0",
+    "pnpm": "11.25.0",
+    "test_passed": 12,
+    "typescript": "passed",
+    "reviewer_tour": "passed",
+    "tour": {
+      "events": 24,
+      "neural_comparisons": 4,
+      "audit_records": 25,
+      "exact_retry": true,
+      "conflicting_retry_rejected": true,
+      "workspace_isolation": true,
+      "stale_review_rejected": true,
+      "csv_rows": 24,
+      "storage": "isolated SQLite",
+      "hosted_browser_test": false
+    },
+    "note": "Fresh offline pnpm store installation blocked by read-only store. Used preexisting locked dependency tree. The browser preview could not create its Vite cache, so no new local screenshot was captured."
+  },
+  "ruff": "check and format passed",
+  "readme_result_block": "verified against summary JSON",
+  "workbench_model_exports": "unchanged from main",
+  "real_data_readouts": 1,
+  "checksums_and_package_versions": "reports/ieee_summary/summary.json",
+  "public_release_note": "No claim of hosted browser, target-scale load, or lock-install verification from the offline local environment. GitHub CI independently installs the declared lock files."
+}

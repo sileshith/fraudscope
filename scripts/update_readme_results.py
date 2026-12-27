@@ -55,6 +55,12 @@ def render(summary):
             else "LightGBM did not beat the scorecard on test AP."
         ),
     ]
+    light_rate = summary["models"]["lightgbm"]["policy"]["review_rate"]
+    woe_rate = summary["models"]["woe_scorecard"]["policy"]["review_rate"]
+    lines += [
+        "",
+        f"The fixed validation-selected thresholds reviewed {light_rate:.2%} of the test period for LightGBM and {woe_rate:.2%} for the scorecard. The LightGBM threshold exceeded the 5% target on test; the fixed-budget ranking metrics above are a separate retrospective comparison.",
+    ]
     audit = summary["legacy_audit"]
     encoded = summary["selection"]["primary_validation"]["encoded_training_bytes"]
     lines += [

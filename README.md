@@ -26,6 +26,8 @@ Evaluated **590,540 labeled transactions** (3.50% fraud overall). The held-out p
 
 Paired AP difference (LightGBM minus scorecard): **+0.3134** (95% day-cluster interval [+0.2825, +0.3352]). LightGBM had higher test AP.
 
+The fixed validation-selected thresholds reviewed 5.56% of the test period for LightGBM and 4.66% for the scorecard. The LightGBM threshold exceeded the 5% target on test; the fixed-budget ranking metrics above are a separate retrospective comparison.
+
 The original preprocessing would create a 1,431-column float64 training matrix (3.98 GB, calculated from fitted category counts). The new encoded training frame occupied 0.58 GB; full benchmark peak process RSS was 9.69 GB. Elapsed runtime before plotting: 3.1 minutes on the recorded environment. These are different memory scopes, not equivalent peak-memory comparisons.
 
 Source: [aggregate JSON](reports/ieee_summary/summary.json), [pre-test selection](reports/ieee_summary/selection.json), and [reliability plot](reports/ieee_summary/reliability.png).

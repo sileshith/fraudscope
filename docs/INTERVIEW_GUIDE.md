@@ -28,6 +28,15 @@ Open `reports/ieee_summary/summary.json` and `README.md`. State model winner bas
 
 Use the checksums and seed to show provenance, package versions for reproducibility, and runtime/RSS for resource discussion. No result should be quoted without its dataset and scope. No customer, credit, deployment, or actual loss-prevention claim is supported.
 
+## Main results to explain (from the saved readout)
+
+- On the common held-out period of 104,637 transactions, LightGBM AP was 0.4973; scorecard AP was 0.1839. The paired difference was +0.3134, 95% day-cluster interval [+0.2825, +0.3352]. LightGBM was also chosen by validation cost. Explain why that selection is distinct from the held-out comparison.
+- In the top 5%, LightGBM recall was 54.66% and fraud value capture was 46.31%. Its frozen threshold reviewed 5.56% of test, above the validation capacity target. This illustrates the risk of a fixed threshold under drift.
+- The LightGBM validation isotonic transform reduced distinct score levels from 42,290 to 90; it had the lower validation Brier score, but ranking on those calibrated values lowered AP. The scorecard used Platt validation selection. See `selection.json` and the held-out reliability plot; the plot shows departures from perfect calibration.
+- Label-delay sensitivity reused the original tuned configurations: LightGBM AP at the additional 0-, 7-, and 14-day assumptions was 0.5007, 0.5007, and 0.4944. Review the saved weekly AP/PSI chart and avoid treating these scenarios as observed true label timing.
+
+Numerical source for all statements: [summary JSON](../reports/ieee_summary/summary.json), [pre-test selection JSON](../reports/ieee_summary/selection.json), [reliability](../reports/ieee_summary/reliability.png) and [weekly monitoring](../reports/ieee_summary/weekly_monitoring.png).
+
 ## Separate synthetic track
 
 `fraudscope/features.py`, `synthetic.py`, `graph_experiment.py`, and `applications/workbench/model-data/` retain the original synthetic study and serving exports. Its graph-friendly scenario may favor graph methods; the new legitimate-device-sharing option is a deliberately separate scenario. The historical three-seed result is descriptive. The live-reference model is unchanged. The project is AI-assisted; be ready to explain the source, tests, and limitations independently.

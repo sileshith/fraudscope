@@ -1,0 +1,1248 @@
+{
+  "dataset": "ieee_cis",
+  "test_used_for_selection": false,
+  "tuning": {
+    "folds": [
+      {
+        "train_rows": 186795,
+        "validation_rows": 67708,
+        "train_max_time": 4151460.0,
+        "validation_min_time": 4324291.0
+      },
+      {
+        "train_rows": 260637,
+        "validation_rows": 75315,
+        "train_max_time": 6270367.0,
+        "validation_min_time": 6443269.0
+      }
+    ],
+    "candidates": {
+      "lightgbm": [
+        {
+          "config": {
+            "n_estimators": 80,
+            "num_leaves": 31,
+            "learning_rate": 0.08
+          },
+          "fold_ap": [
+            0.564088189977084,
+            0.5410208342210189
+          ],
+          "mean_fold_ap": 0.5525545120990514
+        },
+        {
+          "config": {
+            "n_estimators": 140,
+            "num_leaves": 63,
+            "learning_rate": 0.06
+          },
+          "fold_ap": [
+            0.595074831417698,
+            0.56860716538737
+          ],
+          "mean_fold_ap": 0.581840998402534
+        }
+      ],
+      "woe_scorecard": [
+        {
+          "config": {
+            "C": 0.1
+          },
+          "fold_ap": [
+            0.17830433077142374,
+            0.15010685414414415
+          ],
+          "mean_fold_ap": 0.16420559245778393
+        },
+        {
+          "config": {
+            "C": 1.0
+          },
+          "fold_ap": [
+            0.177344012201967,
+            0.1504633575569841
+          ],
+          "mean_fold_ap": 0.16390368487947554
+        }
+      ]
+    },
+    "chosen": {
+      "lightgbm": {
+        "n_estimators": 140,
+        "num_leaves": 63,
+        "learning_rate": 0.06
+      },
+      "woe_scorecard": {
+        "C": 0.1
+      }
+    }
+  },
+  "primary_validation": {
+    "lightgbm": {
+      "calibration": {
+        "chosen": "isotonic",
+        "validation": {
+          "platt": {
+            "brier": 0.02482388651545839,
+            "ap_if_ranked_on_probability": 0.49500541078965743,
+            "unique_probability_count": 42290,
+            "raw_unique_count": 42290,
+            "raw_average_precision": 0.49500541078965743
+          },
+          "isotonic": {
+            "brier": 0.02475871189886652,
+            "ap_if_ranked_on_probability": 0.47821786276623895,
+            "unique_probability_count": 90,
+            "raw_unique_count": 42290,
+            "raw_average_precision": 0.49500541078965743
+          }
+        }
+      },
+      "policy": {
+        "threshold": 0.13963963963963963,
+        "capacity_target": 0.05,
+        "validation_review_rate": 0.04852350578785731,
+        "validation_cost": 164176.528931427,
+        "review_fee": 3.0,
+        "false_alarm_friction": 5.0,
+        "fraud_recovery_fraction": 0.8
+      },
+      "validation": {
+        "average_precision": 0.49500541078965743,
+        "roc_auc": 0.9032584277308865,
+        "gini": 0.806516855461773,
+        "ks": 0.6426220263412906,
+        "brier": 0.02475871189886652,
+        "recall_at_5pct": 0.5508905852417303,
+        "precision_at_5pct": 0.40926275992438566,
+        "value_capture_at_5pct": 0.5329478643822932
+      },
+      "validation_policy": {
+        "review_rate": 0.04852350578785731,
+        "recall": 0.5470737913486005,
+        "estimated_cost": 164176.528931427,
+        "no_review_cost": 261451.92497444153,
+        "estimated_savings": 97275.39604301454
+      }
+    },
+    "woe_scorecard": {
+      "calibration": {
+        "chosen": "platt",
+        "validation": {
+          "platt": {
+            "brier": 0.03350186027452107,
+            "ap_if_ranked_on_probability": 0.15408963045455196,
+            "unique_probability_count": 2308,
+            "raw_unique_count": 2308,
+            "raw_average_precision": 0.15408963045455196
+          },
+          "isotonic": {
+            "brier": 0.0335533166304456,
+            "ap_if_ranked_on_probability": 0.1448252808678928,
+            "unique_probability_count": 39,
+            "raw_unique_count": 2308,
+            "raw_average_precision": 0.15408963045455196
+          }
+        }
+      },
+      "policy": {
+        "threshold": 0.16747734646070336,
+        "capacity_target": 0.05,
+        "validation_review_rate": 0.03333333333333333,
+        "validation_cost": 250080.17859859468,
+        "review_fee": 3.0,
+        "false_alarm_friction": 5.0,
+        "fraud_recovery_fraction": 0.8
+      },
+      "validation": {
+        "average_precision": 0.15408963045455196,
+        "roc_auc": 0.731308372998348,
+        "gini": 0.4626167459966961,
+        "ks": 0.31486096112260453,
+        "brier": 0.03350186027452107,
+        "recall_at_5pct": 0.2786259541984733,
+        "precision_at_5pct": 0.20699432892249528,
+        "value_capture_at_5pct": 0.11733272175603078
+      },
+      "validation_policy": {
+        "review_rate": 0.03333333333333333,
+        "recall": 0.23091603053435114,
+        "estimated_cost": 250080.17859859468,
+        "no_review_cost": 261451.92497444153,
+        "estimated_savings": 11371.746375846851
+      }
+    },
+    "winner": "lightgbm",
+    "encoded_training_bytes": 575272624,
+    "encoded_feature_count": 437,
+    "frequency_encoded_fields": [
+      "DeviceInfo",
+      "addr1",
+      "card1",
+      "card2",
+      "card3",
+      "card5",
+      "id_17",
+      "id_19",
+      "id_20",
+      "id_21",
+      "id_25",
+      "id_26",
+      "id_30",
+      "id_31",
+      "id_33"
+    ],
+    "native_category_fields": [
+      "DeviceType",
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "M8",
+      "M9",
+      "P_emaildomain",
+      "ProductCD",
+      "R_emaildomain",
+      "addr2",
+      "card4",
+      "card6",
+      "id_12",
+      "id_13",
+      "id_14",
+      "id_15",
+      "id_16",
+      "id_18",
+      "id_22",
+      "id_23",
+      "id_24",
+      "id_27",
+      "id_28",
+      "id_29",
+      "id_32",
+      "id_34",
+      "id_35",
+      "id_36",
+      "id_37",
+      "id_38"
+    ],
+    "scorecard_selected_fields": [
+      {
+        "feature": "V168",
+        "training_iv": 0.5539049925940219
+      },
+      {
+        "feature": "R_emaildomain",
+        "training_iv": 0.5511634417663234
+      },
+      {
+        "feature": "V219",
+        "training_iv": 0.5498009993835605
+      },
+      {
+        "feature": "V171",
+        "training_iv": 0.5465517491767754
+      },
+      {
+        "feature": "V218",
+        "training_iv": 0.5438108587111513
+      },
+      {
+        "feature": "V167",
+        "training_iv": 0.5375733724120161
+      },
+      {
+        "feature": "V70",
+        "training_iv": 0.5317600766735197
+      },
+      {
+        "feature": "V91",
+        "training_iv": 0.5302190630071568
+      },
+      {
+        "feature": "V217",
+        "training_iv": 0.5271102709599889
+      },
+      {
+        "feature": "V90",
+        "training_iv": 0.5269581174411189
+      },
+      {
+        "feature": "V30",
+        "training_iv": 0.5267010675387899
+      },
+      {
+        "feature": "V69",
+        "training_iv": 0.5255059879177947
+      },
+      {
+        "feature": "V204",
+        "training_iv": 0.5242754068291139
+      },
+      {
+        "feature": "V29",
+        "training_iv": 0.5200014239690599
+      },
+      {
+        "feature": "V202",
+        "training_iv": 0.5158825732494982
+      },
+      {
+        "feature": "V264",
+        "training_iv": 0.5152780758522805
+      },
+      {
+        "feature": "V203",
+        "training_iv": 0.5128717633062774
+      },
+      {
+        "feature": "V265",
+        "training_iv": 0.5118828894732705
+      },
+      {
+        "feature": "V263",
+        "training_iv": 0.5055672522043422
+      },
+      {
+        "feature": "C5",
+        "training_iv": 0.4973920925812228
+      },
+      {
+        "feature": "ProductCD",
+        "training_iv": 0.4860650255559811
+      },
+      {
+        "feature": "id_35",
+        "training_iv": 0.46684644199771663
+      },
+      {
+        "feature": "D8",
+        "training_iv": 0.4552258805033488
+      },
+      {
+        "feature": "V49",
+        "training_iv": 0.4523511108862062
+      }
+    ],
+    "fit_seconds": {
+      "lightgbm": 11.288495997998325,
+      "woe_scorecard": 4.729902154000229
+    },
+    "validation_permutation": [
+      {
+        "feature": "card1",
+        "raw_ap_drop": 0.008908044974922591
+      },
+      {
+        "feature": "card2",
+        "raw_ap_drop": 0.0227865863684531
+      },
+      {
+        "feature": "addr1",
+        "raw_ap_drop": -0.010903060537197695
+      },
+      {
+        "feature": "P_emaildomain",
+        "raw_ap_drop": 0.009251975898427578
+      },
+      {
+        "feature": "TransactionAmt",
+        "raw_ap_drop": 0.047357510961016036
+      },
+      {
+        "feature": "C13",
+        "raw_ap_drop": 0.05995703105717659
+      },
+      {
+        "feature": "D15",
+        "raw_ap_drop": 0.005377673364497404
+      },
+      {
+        "feature": "D2",
+        "raw_ap_drop": 0.004882911730918871
+      },
+      {
+        "feature": "C1",
+        "raw_ap_drop": 0.09169659610793501
+      },
+      {
+        "feature": "D10",
+        "raw_ap_drop": 0.00480315965155742
+      },
+      {
+        "feature": "card5",
+        "raw_ap_drop": 0.011413010258439826
+      },
+      {
+        "feature": "D4",
+        "raw_ap_drop": 0.016810821534599618
+      }
+    ]
+  },
+  "label_lag_days": 2.0,
+  "legacy_audit": {
+    "train_rows": 347787,
+    "legacy_feature_count": 431,
+    "legacy_dense_width_from_train_counts": 1431,
+    "legacy_float64_matrix_bytes": 3981465576,
+    "legacy_permutation_passes": 1294,
+    "train_card1_unique_nonnull": 11665,
+    "legacy_cardinality_cap": 32
+  },
+  "sensitivity_validation": {
+    "0": {
+      "split": {
+        "time_boundaries": [
+          8735002.05,
+          11093711.7,
+          12666184.8
+        ],
+        "label_lag_days": 0,
+        "counts": {
+          "train": 354011,
+          "calibration": 84114,
+          "validation": 47778,
+          "test": 104637
+        },
+        "purged_rows": 0,
+        "fraud_counts": {
+          "train": 11974,
+          "calibration": 3390,
+          "validation": 1737,
+          "test": 3562
+        },
+        "fraud_rates": {
+          "train": 0.0338238077347879,
+          "calibration": 0.04030244667950639,
+          "validation": 0.03635564485746578,
+          "test": 0.0340414958379923
+        }
+      },
+      "validation": {
+        "lightgbm": {
+          "calibration": {
+            "chosen": "isotonic",
+            "validation": {
+              "platt": {
+                "brier": 0.024474197262979697,
+                "ap_if_ranked_on_probability": 0.49331578496125067,
+                "unique_probability_count": 47715,
+                "raw_unique_count": 47715,
+                "raw_average_precision": 0.49331578496125067
+              },
+              "isotonic": {
+                "brier": 0.024388358396808824,
+                "ap_if_ranked_on_probability": 0.47819142041179447,
+                "unique_probability_count": 113,
+                "raw_unique_count": 47715,
+                "raw_average_precision": 0.49331578496125067
+              }
+            }
+          },
+          "policy": {
+            "threshold": 0.1524547803617571,
+            "capacity_target": 0.05,
+            "validation_review_rate": 0.044539327724057096,
+            "validation_cost": 183559.48733711243,
+            "review_fee": 3.0,
+            "false_alarm_friction": 5.0,
+            "fraud_recovery_fraction": 0.8
+          },
+          "validation": {
+            "average_precision": 0.49331578496125067,
+            "roc_auc": 0.9043351476032282,
+            "gini": 0.8086702952064564,
+            "ks": 0.6541614425739557,
+            "brier": 0.024388358396808824,
+            "recall_at_5pct": 0.5526770293609672,
+            "precision_at_5pct": 0.4020100502512563,
+            "value_capture_at_5pct": 0.5156435496005789
+          },
+          "validation_policy": {
+            "review_rate": 0.044539327724057096,
+            "recall": 0.5302245250431779,
+            "estimated_cost": 183559.48733711243,
+            "no_review_cost": 281820.9849643707,
+            "estimated_savings": 98261.4976272583
+          }
+        },
+        "woe_scorecard": {
+          "calibration": {
+            "chosen": "isotonic",
+            "validation": {
+              "platt": {
+                "brier": 0.03281962419270598,
+                "ap_if_ranked_on_probability": 0.15326388604534952,
+                "unique_probability_count": 2469,
+                "raw_unique_count": 2469,
+                "raw_average_precision": 0.15326388604534952
+              },
+              "isotonic": {
+                "brier": 0.03280477826741451,
+                "ap_if_ranked_on_probability": 0.14309952834423395,
+                "unique_probability_count": 41,
+                "raw_unique_count": 2469,
+                "raw_average_precision": 0.15326388604534952
+              }
+            }
+          },
+          "policy": {
+            "threshold": 0.19398340248962656,
+            "capacity_target": 0.05,
+            "validation_review_rate": 0.03449286282389384,
+            "validation_cost": 269094.4065870285,
+            "review_fee": 3.0,
+            "false_alarm_friction": 5.0,
+            "fraud_recovery_fraction": 0.8
+          },
+          "validation": {
+            "average_precision": 0.15326388604534952,
+            "roc_auc": 0.7296788561100401,
+            "gini": 0.45935771222008026,
+            "ks": 0.3126907349494269,
+            "brier": 0.03280477826741451,
+            "recall_at_5pct": 0.280944156591825,
+            "precision_at_5pct": 0.20435510887772193,
+            "value_capture_at_5pct": 0.1217242072071079
+          },
+          "validation_policy": {
+            "review_rate": 0.03449286282389384,
+            "recall": 0.2360391479562464,
+            "estimated_cost": 269094.4065870285,
+            "no_review_cost": 281820.9849643707,
+            "estimated_savings": 12726.5783773422
+          }
+        },
+        "winner": "lightgbm",
+        "encoded_training_bytes": 585567279,
+        "encoded_feature_count": 437,
+        "frequency_encoded_fields": [
+          "DeviceInfo",
+          "addr1",
+          "card1",
+          "card2",
+          "card3",
+          "card5",
+          "id_17",
+          "id_19",
+          "id_20",
+          "id_21",
+          "id_25",
+          "id_26",
+          "id_30",
+          "id_31",
+          "id_33"
+        ],
+        "native_category_fields": [
+          "DeviceType",
+          "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "P_emaildomain",
+          "ProductCD",
+          "R_emaildomain",
+          "addr2",
+          "card4",
+          "card6",
+          "id_12",
+          "id_13",
+          "id_14",
+          "id_15",
+          "id_16",
+          "id_18",
+          "id_22",
+          "id_23",
+          "id_24",
+          "id_27",
+          "id_28",
+          "id_29",
+          "id_32",
+          "id_34",
+          "id_35",
+          "id_36",
+          "id_37",
+          "id_38"
+        ],
+        "scorecard_selected_fields": [
+          {
+            "feature": "V168",
+            "training_iv": 0.5536685139805715
+          },
+          {
+            "feature": "V219",
+            "training_iv": 0.549251300917641
+          },
+          {
+            "feature": "V171",
+            "training_iv": 0.5467420433870851
+          },
+          {
+            "feature": "R_emaildomain",
+            "training_iv": 0.5433982850227108
+          },
+          {
+            "feature": "V218",
+            "training_iv": 0.5428952347053914
+          },
+          {
+            "feature": "V167",
+            "training_iv": 0.5369096360133943
+          },
+          {
+            "feature": "V70",
+            "training_iv": 0.5315274680897693
+          },
+          {
+            "feature": "V91",
+            "training_iv": 0.529024565407157
+          },
+          {
+            "feature": "V217",
+            "training_iv": 0.526429174492979
+          },
+          {
+            "feature": "V90",
+            "training_iv": 0.5258019579769349
+          },
+          {
+            "feature": "V30",
+            "training_iv": 0.5255525623723397
+          },
+          {
+            "feature": "V69",
+            "training_iv": 0.5253224404703205
+          },
+          {
+            "feature": "V204",
+            "training_iv": 0.5247192255857973
+          },
+          {
+            "feature": "V29",
+            "training_iv": 0.519482358123061
+          },
+          {
+            "feature": "V202",
+            "training_iv": 0.5164019660949893
+          },
+          {
+            "feature": "V264",
+            "training_iv": 0.5147382308473272
+          },
+          {
+            "feature": "V203",
+            "training_iv": 0.5130549062571031
+          },
+          {
+            "feature": "V265",
+            "training_iv": 0.5120095699087264
+          },
+          {
+            "feature": "V263",
+            "training_iv": 0.5056839138834506
+          },
+          {
+            "feature": "C5",
+            "training_iv": 0.4986193590922632
+          },
+          {
+            "feature": "ProductCD",
+            "training_iv": 0.4857988129790365
+          },
+          {
+            "feature": "id_35",
+            "training_iv": 0.4664599861423336
+          },
+          {
+            "feature": "D8",
+            "training_iv": 0.454948699568817
+          },
+          {
+            "feature": "V49",
+            "training_iv": 0.4489531469162638
+          }
+        ],
+        "fit_seconds": {
+          "lightgbm": 11.570111123999595,
+          "woe_scorecard": 5.106874576000337
+        },
+        "validation_permutation": []
+      }
+    },
+    "7": {
+      "split": {
+        "time_boundaries": [
+          8735002.05,
+          11093711.7,
+          12666184.8
+        ],
+        "label_lag_days": 7,
+        "counts": {
+          "train": 331195,
+          "calibration": 61241,
+          "validation": 29551,
+          "test": 104637
+        },
+        "purged_rows": 63916,
+        "fraud_counts": {
+          "train": 11196,
+          "calibration": 2667,
+          "validation": 1084,
+          "test": 3562
+        },
+        "fraud_rates": {
+          "train": 0.033804858165129306,
+          "calibration": 0.04354925621724008,
+          "validation": 0.036682345775100676,
+          "test": 0.0340414958379923
+        }
+      },
+      "validation": {
+        "lightgbm": {
+          "calibration": {
+            "chosen": "isotonic",
+            "validation": {
+              "platt": {
+                "brier": 0.02441406961147447,
+                "ap_if_ranked_on_probability": 0.49762113896018206,
+                "unique_probability_count": 29513,
+                "raw_unique_count": 29513,
+                "raw_average_precision": 0.49762113896018206
+              },
+              "isotonic": {
+                "brier": 0.024308051438846213,
+                "ap_if_ranked_on_probability": 0.48450025137378194,
+                "unique_probability_count": 87,
+                "raw_unique_count": 29513,
+                "raw_average_precision": 0.49762113896018206
+              }
+            }
+          },
+          "policy": {
+            "threshold": 0.1894150417827298,
+            "capacity_target": 0.05,
+            "validation_review_rate": 0.0409461608744205,
+            "validation_cost": 116404.0491692543,
+            "review_fee": 3.0,
+            "false_alarm_friction": 5.0,
+            "fraud_recovery_fraction": 0.8
+          },
+          "validation": {
+            "average_precision": 0.49762113896018206,
+            "roc_auc": 0.9057126676230405,
+            "gini": 0.811425335246081,
+            "ks": 0.6548208795398102,
+            "brier": 0.024308051438846213,
+            "recall_at_5pct": 0.5544280442804428,
+            "precision_at_5pct": 0.4069058903182126,
+            "value_capture_at_5pct": 0.5131403014135997
+          },
+          "validation_policy": {
+            "review_rate": 0.0409461608744205,
+            "recall": 0.5175276752767528,
+            "estimated_cost": 116404.0491692543,
+            "no_review_cost": 177265.22117471695,
+            "estimated_savings": 60861.17200546265
+          }
+        },
+        "woe_scorecard": {
+          "calibration": {
+            "chosen": "isotonic",
+            "validation": {
+              "platt": {
+                "brier": 0.03324606125153594,
+                "ap_if_ranked_on_probability": 0.15585758790420554,
+                "unique_probability_count": 1340,
+                "raw_unique_count": 1340,
+                "raw_average_precision": 0.15585758790420554
+              },
+              "isotonic": {
+                "brier": 0.03313624207762136,
+                "ap_if_ranked_on_probability": 0.14037803365779536,
+                "unique_probability_count": 22,
+                "raw_unique_count": 1340,
+                "raw_average_precision": 0.15585758790420554
+              }
+            }
+          },
+          "policy": {
+            "threshold": 0.18,
+            "capacity_target": 0.05,
+            "validation_review_rate": 0.031200297790260904,
+            "validation_cost": 169694.36677007674,
+            "review_fee": 3.0,
+            "false_alarm_friction": 5.0,
+            "fraud_recovery_fraction": 0.8
+          },
+          "validation": {
+            "average_precision": 0.15585758790420554,
+            "roc_auc": 0.737572714803974,
+            "gini": 0.47514542960794803,
+            "ks": 0.3326178677531321,
+            "brier": 0.03313624207762136,
+            "recall_at_5pct": 0.257380073800738,
+            "precision_at_5pct": 0.1888964116452268,
+            "value_capture_at_5pct": 0.11471265409614126
+          },
+          "validation_policy": {
+            "review_rate": 0.031200297790260904,
+            "recall": 0.21494464944649447,
+            "estimated_cost": 169694.36677007674,
+            "no_review_cost": 177265.22117471695,
+            "estimated_savings": 7570.854404640209
+          }
+        },
+        "winner": "lightgbm",
+        "encoded_training_bytes": 547829297,
+        "encoded_feature_count": 437,
+        "frequency_encoded_fields": [
+          "DeviceInfo",
+          "addr1",
+          "card1",
+          "card2",
+          "card3",
+          "card5",
+          "id_17",
+          "id_19",
+          "id_20",
+          "id_21",
+          "id_25",
+          "id_26",
+          "id_30",
+          "id_31",
+          "id_33"
+        ],
+        "native_category_fields": [
+          "DeviceType",
+          "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "P_emaildomain",
+          "ProductCD",
+          "R_emaildomain",
+          "addr2",
+          "card4",
+          "card6",
+          "id_12",
+          "id_13",
+          "id_14",
+          "id_15",
+          "id_16",
+          "id_18",
+          "id_22",
+          "id_23",
+          "id_24",
+          "id_27",
+          "id_28",
+          "id_29",
+          "id_32",
+          "id_34",
+          "id_35",
+          "id_36",
+          "id_37",
+          "id_38"
+        ],
+        "scorecard_selected_fields": [
+          {
+            "feature": "V168",
+            "training_iv": 0.5599455191194792
+          },
+          {
+            "feature": "R_emaildomain",
+            "training_iv": 0.557163399215721
+          },
+          {
+            "feature": "V219",
+            "training_iv": 0.5566744445744556
+          },
+          {
+            "feature": "V171",
+            "training_iv": 0.551962040758687
+          },
+          {
+            "feature": "V218",
+            "training_iv": 0.55117242826467
+          },
+          {
+            "feature": "V167",
+            "training_iv": 0.5423156760293502
+          },
+          {
+            "feature": "V70",
+            "training_iv": 0.5399145606309518
+          },
+          {
+            "feature": "V91",
+            "training_iv": 0.5390126338046082
+          },
+          {
+            "feature": "V90",
+            "training_iv": 0.5357361905701203
+          },
+          {
+            "feature": "V30",
+            "training_iv": 0.535075093300966
+          },
+          {
+            "feature": "V69",
+            "training_iv": 0.5337685751969478
+          },
+          {
+            "feature": "V217",
+            "training_iv": 0.5333257441830708
+          },
+          {
+            "feature": "V204",
+            "training_iv": 0.5311036376600538
+          },
+          {
+            "feature": "V29",
+            "training_iv": 0.5283461389280826
+          },
+          {
+            "feature": "V264",
+            "training_iv": 0.523806926404813
+          },
+          {
+            "feature": "V202",
+            "training_iv": 0.5213361556243621
+          },
+          {
+            "feature": "V203",
+            "training_iv": 0.5201513871939127
+          },
+          {
+            "feature": "V265",
+            "training_iv": 0.5188492231114245
+          },
+          {
+            "feature": "V263",
+            "training_iv": 0.513465672200937
+          },
+          {
+            "feature": "C5",
+            "training_iv": 0.4956649854465261
+          },
+          {
+            "feature": "ProductCD",
+            "training_iv": 0.4951143342242308
+          },
+          {
+            "feature": "id_35",
+            "training_iv": 0.4746156360338361
+          },
+          {
+            "feature": "V49",
+            "training_iv": 0.4629950376090572
+          },
+          {
+            "feature": "V48",
+            "training_iv": 0.46017626547392054
+          }
+        ],
+        "fit_seconds": {
+          "lightgbm": 10.866335224000068,
+          "woe_scorecard": 4.535366225998587
+        },
+        "validation_permutation": []
+      }
+    },
+    "14": {
+      "split": {
+        "time_boundaries": [
+          8735002.05,
+          11093711.7,
+          12666184.8
+        ],
+        "label_lag_days": 14,
+        "counts": {
+          "train": 304240,
+          "calibration": 39491,
+          "validation": 10914,
+          "test": 104637
+        },
+        "purged_rows": 131258,
+        "fraud_counts": {
+          "train": 10298,
+          "calibration": 1591,
+          "validation": 413,
+          "test": 3562
+        },
+        "fraud_rates": {
+          "train": 0.033848277675519324,
+          "calibration": 0.04028766047960295,
+          "validation": 0.03784130474619755,
+          "test": 0.0340414958379923
+        }
+      },
+      "validation": {
+        "lightgbm": {
+          "calibration": {
+            "chosen": "isotonic",
+            "validation": {
+              "platt": {
+                "brier": 0.026104828487987192,
+                "ap_if_ranked_on_probability": 0.48826338028134325,
+                "unique_probability_count": 10894,
+                "raw_unique_count": 10894,
+                "raw_average_precision": 0.48826338028134325
+              },
+              "isotonic": {
+                "brier": 0.026005248121558015,
+                "ap_if_ranked_on_probability": 0.4663325554205764,
+                "unique_probability_count": 57,
+                "raw_unique_count": 10894,
+                "raw_average_precision": 0.48826338028134325
+              }
+            }
+          },
+          "policy": {
+            "threshold": 0.1936416184971098,
+            "capacity_target": 0.05,
+            "validation_review_rate": 0.044255085211654756,
+            "validation_cost": 42836.48362607956,
+            "review_fee": 3.0,
+            "false_alarm_friction": 5.0,
+            "fraud_recovery_fraction": 0.8
+          },
+          "validation": {
+            "average_precision": 0.48826338028134325,
+            "roc_auc": 0.8966684367429091,
+            "gini": 0.7933368734858182,
+            "ks": 0.627605165240806,
+            "brier": 0.026005248121558015,
+            "recall_at_5pct": 0.5447941888619855,
+            "precision_at_5pct": 0.41284403669724773,
+            "value_capture_at_5pct": 0.38392562191603175
+          },
+          "validation_policy": {
+            "review_rate": 0.044255085211654756,
+            "recall": 0.5302663438256658,
+            "estimated_cost": 42836.48362607956,
+            "no_review_cost": 57226.01405477524,
+            "estimated_savings": 14389.530428695682
+          }
+        },
+        "woe_scorecard": {
+          "calibration": {
+            "chosen": "platt",
+            "validation": {
+              "platt": {
+                "brier": 0.03422949143385268,
+                "ap_if_ranked_on_probability": 0.15022520008660256,
+                "unique_probability_count": 716,
+                "raw_unique_count": 716,
+                "raw_average_precision": 0.15022520008660256
+              },
+              "isotonic": {
+                "brier": 0.03441365412682393,
+                "ap_if_ranked_on_probability": 0.12830280623950951,
+                "unique_probability_count": 15,
+                "raw_unique_count": 716,
+                "raw_average_precision": 0.15022520008660256
+              }
+            }
+          },
+          "policy": {
+            "threshold": 0.20764806737056876,
+            "capacity_target": 0.05,
+            "validation_review_rate": 0.023547736851750045,
+            "validation_cost": 54407.00124464035,
+            "review_fee": 3.0,
+            "false_alarm_friction": 5.0,
+            "fraud_recovery_fraction": 0.8
+          },
+          "validation": {
+            "average_precision": 0.15022520008660256,
+            "roc_auc": 0.7320290953496186,
+            "gini": 0.46405819069923715,
+            "ks": 0.36135979670332335,
+            "brier": 0.03422949143385268,
+            "recall_at_5pct": 0.2639225181598063,
+            "precision_at_5pct": 0.2,
+            "value_capture_at_5pct": 0.1233904219494236
+          },
+          "validation_policy": {
+            "review_rate": 0.023547736851750045,
+            "recall": 0.2033898305084746,
+            "estimated_cost": 54407.00124464035,
+            "no_review_cost": 57226.01405477524,
+            "estimated_savings": 2819.012810134889
+          }
+        },
+        "winner": "lightgbm",
+        "encoded_training_bytes": 503245674,
+        "encoded_feature_count": 437,
+        "frequency_encoded_fields": [
+          "DeviceInfo",
+          "addr1",
+          "card1",
+          "card2",
+          "card3",
+          "card5",
+          "id_17",
+          "id_19",
+          "id_20",
+          "id_21",
+          "id_25",
+          "id_26",
+          "id_30",
+          "id_31",
+          "id_33"
+        ],
+        "native_category_fields": [
+          "DeviceType",
+          "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "P_emaildomain",
+          "ProductCD",
+          "R_emaildomain",
+          "addr2",
+          "card4",
+          "card6",
+          "id_12",
+          "id_13",
+          "id_14",
+          "id_15",
+          "id_16",
+          "id_18",
+          "id_22",
+          "id_23",
+          "id_24",
+          "id_27",
+          "id_28",
+          "id_29",
+          "id_32",
+          "id_34",
+          "id_35",
+          "id_36",
+          "id_37",
+          "id_38"
+        ],
+        "scorecard_selected_fields": [
+          {
+            "feature": "V168",
+            "training_iv": 0.5580791251139605
+          },
+          {
+            "feature": "R_emaildomain",
+            "training_iv": 0.5564215686640099
+          },
+          {
+            "feature": "V219",
+            "training_iv": 0.5532231460064462
+          },
+          {
+            "feature": "V218",
+            "training_iv": 0.5476083209172041
+          },
+          {
+            "feature": "V171",
+            "training_iv": 0.5470463026052076
+          },
+          {
+            "feature": "V167",
+            "training_iv": 0.5380626689157996
+          },
+          {
+            "feature": "V91",
+            "training_iv": 0.5373318786710992
+          },
+          {
+            "feature": "V70",
+            "training_iv": 0.5364371692777049
+          },
+          {
+            "feature": "V90",
+            "training_iv": 0.53413189068631
+          },
+          {
+            "feature": "V30",
+            "training_iv": 0.5323998419909646
+          },
+          {
+            "feature": "V204",
+            "training_iv": 0.530573529090614
+          },
+          {
+            "feature": "V69",
+            "training_iv": 0.5302924556849219
+          },
+          {
+            "feature": "V217",
+            "training_iv": 0.5284391975920074
+          },
+          {
+            "feature": "V29",
+            "training_iv": 0.5257829260666533
+          },
+          {
+            "feature": "V202",
+            "training_iv": 0.5162767413619885
+          },
+          {
+            "feature": "V265",
+            "training_iv": 0.5161326687825137
+          },
+          {
+            "feature": "V203",
+            "training_iv": 0.5160571690075952
+          },
+          {
+            "feature": "V264",
+            "training_iv": 0.5072860689762387
+          },
+          {
+            "feature": "V263",
+            "training_iv": 0.5036132342887601
+          },
+          {
+            "feature": "ProductCD",
+            "training_iv": 0.49606125094116016
+          },
+          {
+            "feature": "C5",
+            "training_iv": 0.4888524704692346
+          },
+          {
+            "feature": "id_35",
+            "training_iv": 0.4749735357520448
+          },
+          {
+            "feature": "V49",
+            "training_iv": 0.46763332256495527
+          },
+          {
+            "feature": "V48",
+            "training_iv": 0.46489772549103753
+          }
+        ],
+        "fit_seconds": {
+          "lightgbm": 10.919976716999372,
+          "woe_scorecard": 4.552762385001188
+        },
+        "validation_permutation": []
+      }
+    }
+  }
+}
